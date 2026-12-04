@@ -457,7 +457,6 @@
     if (callTimerInterval) clearInterval(callTimerInterval);
     showToast('Call ended');
   }
-
   function startCallTimer() {
     callSeconds = 0;
     if (callTimerInterval) clearInterval(callTimerInterval);
@@ -467,7 +466,6 @@
       callTimer.textContent = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
     }, 1000);
   }
-
   function toggleCallMute() {
     if (localStream) {
       isCallMuted = !isCallMuted;
@@ -476,7 +474,6 @@
       if (icon) icon.className = isCallMuted ? 'fas fa-microphone-slash' : 'fas fa-microphone';
     }
   }
-
   function toggleCallVideo() {
     if (localStream) {
       isVideoEnabled = !isVideoEnabled;
@@ -485,7 +482,6 @@
       if (icon) icon.className = isVideoEnabled ? 'fas fa-video' : 'fas fa-video-slash';
     }
   }
-
   async function shareScreen() {
     try {
       const screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
@@ -493,11 +489,9 @@
       showToast('Screen sharing started');
     } catch (e) { showToast('Screen share cancelled'); }
   }
-
   // UI Functions
   function toggleSidebar() { sidebar.classList.toggle('active'); overlay.classList.toggle('hidden'); }
   function closeSidebar() { sidebar.classList.remove('active'); overlay.classList.add('hidden'); }
-
   function toggleTheme() {
     const isDark = document.body.getAttribute('data-theme') === 'dark';
     document.body.setAttribute('data-theme', isDark ? 'light' : 'dark');
@@ -505,7 +499,6 @@
     const icon = themeToggle.querySelector('i');
     if (icon) icon.className = isDark ? 'fas fa-sun' : 'fas fa-moon';
   }
-
   function initTheme() {
     const saved = localStorage.getItem('theme');
     if (saved === 'dark') {
@@ -514,11 +507,9 @@
       if (icon) icon.className = 'fas fa-moon';
     }
   }
-
   function checkLoginStatus() {
     const loggedIn = localStorage.getItem('wavechat_logged_in') === 'true';
     const savedUser = localStorage.getItem('wavechat_current_user');
-
     if (loggedIn && savedUser) {
       currentUser = JSON.parse(savedUser);
       updateUI();
@@ -532,16 +523,13 @@
       }, 300);
     }
   }
-
   // Initialize Event Listeners
   function init() {
     initTheme();
     checkLoginStatus();
-
     // Auth events
     document.getElementById('doLogin')?.addEventListener('click', login);
     document.getElementById('doRegister')?.addEventListener('click', register);
-
     document.querySelectorAll('.auth-tab').forEach(tab => {
       tab.addEventListener('click', () => {
         const type = tab.getAttribute('data-tab');
@@ -551,7 +539,6 @@
         tab.classList.add('active');
       });
     });
-
     // Main app events
     themeToggle?.addEventListener('click', toggleTheme);
     logoutBtn?.addEventListener('click', logout);
@@ -572,7 +559,6 @@
     profileBtn?.addEventListener('click', () => showToast(`Profile: ${currentUser?.displayName || 'Guest'}`));
     scrollBottomBtn?.addEventListener('click', () => scrollToBottom());
     messagesContainer?.addEventListener('scroll', updateScrollBottomButton, { passive: true });
-
     searchInput?.addEventListener('input', e => {
       const term = e.target.value.toLowerCase();
       document.querySelectorAll('.conv-item').forEach(i => {
@@ -580,27 +566,22 @@
         i.style.display = name.includes(term) ? 'flex' : 'none';
       });
     });
-
     window.addEventListener('resize', () => { if (window.innerWidth >= 768) closeSidebar(); });
     window.addEventListener('resize', updateScrollBottomButton);
-
     document.addEventListener('click', (e) => {
       if (attachmentMenu && attachBtn && !attachmentMenu.contains(e.target) && !attachBtn.contains(e.target)) {
         attachmentMenu.classList.add('hidden');
       }
     });
-
     // Attachment handlers
     document.getElementById('photoAttach')?.addEventListener('click', () => {
       photoInput.click();
       attachmentMenu.classList.add('hidden');
     });
-
     document.getElementById('fileAttach')?.addEventListener('click', () => {
       fileInput.click();
       attachmentMenu.classList.add('hidden');
     });
-
     document.getElementById('locationAttach')?.addEventListener('click', () => {
       attachmentMenu.classList.add('hidden');
       if (navigator.geolocation) {
@@ -611,7 +592,6 @@
         }, () => showToast('Unable to get location'));
       } else showToast('Geolocation not supported');
     });
-
     photoInput?.addEventListener('change', e => {
       if (e.target.files && e.target.files[0]) {
         const reader = new FileReader();
@@ -619,7 +599,6 @@
         reader.readAsDataURL(e.target.files[0]);
       }
     });
-
     fileInput?.addEventListener('change', e => {
       if (e.target.files && e.target.files[0]) {
         const f = e.target.files[0];
@@ -627,7 +606,6 @@
       }
     });
   }
-
   // Start the app
   init();
 })();
