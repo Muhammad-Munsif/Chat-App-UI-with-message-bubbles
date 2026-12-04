@@ -531,7 +531,6 @@ body {
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
-
 .call-modal {
   position: fixed;
   inset: 0;
@@ -543,11 +542,9 @@ body {
   justify-content: center;
   padding: 20px;
 }
-
 .call-modal.active {
   display: flex;
 }
-
 .call-container {
   width: 95%;
   max-width: 1100px;
@@ -555,7 +552,6 @@ body {
   border-radius: 36px;
   overflow: hidden;
 }
-
 .call-videos {
   display: flex;
   gap: 16px;
@@ -564,13 +560,11 @@ body {
   min-height: 380px;
   position: relative;
 }
-
 @media (max-width: 700px) {
   .call-videos {
     flex-direction: column;
     min-height: 380px;
   }
-
   .video-container.local-video {
     max-width: 140px;
     position: absolute;
@@ -578,7 +572,6 @@ body {
     right: 20px;
   }
 }
-
 .video-container {
   position: relative;
   border-radius: 24px;
@@ -586,13 +579,11 @@ body {
   background: #111;
   flex: 1;
 }
-
 .video-element {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-
 .call-controls {
   display: flex;
   flex-wrap: wrap;
@@ -600,7 +591,6 @@ body {
   gap: 16px;
   padding: 20px;
 }
-
 .call-btn {
   width: 56px;
   height: 56px;
@@ -611,17 +601,14 @@ body {
   font-size: 1.3rem;
   transition: 0.2s;
 }
-
 .call-btn.danger {
   background: var(--danger);
   color: white;
 }
-
 .call-btn.success {
   background: var(--success);
   color: white;
 }
-
 .call-timer {
   font-size: 1.1rem;
   font-weight: 600;
@@ -629,7 +616,6 @@ body {
   padding: 8px 20px;
   border-radius: 40px;
 }
-
 .toast {
   position: fixed;
   bottom: 30px;
@@ -645,7 +631,6 @@ body {
   box-shadow: var(--shadow-lg);
   white-space: nowrap;
 }
-
 @media (max-width: 500px) {
   .toast {
     white-space: normal;
@@ -654,11 +639,9 @@ body {
     font-size: 0.9rem;
   }
 }
-
 .hidden {
   display: none;
 }
-
 .auth-input {
   width: 100%;
   padding: 14px 16px;
@@ -670,24 +653,20 @@ body {
   font-size: 1rem;
   transition: all 0.2s;
 }
-
 .auth-input:focus {
   border-color: var(--primary);
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
 }
-
 .auth-tab {
   transition: all 0.2s;
   cursor: pointer;
   padding: 12px;
   border-radius: 16px;
 }
-
 .auth-tab.active {
   background: var(--primary-gradient);
   color: white;
 }
-
 @keyframes fadeSlide {
   from {
     opacity: 0;
