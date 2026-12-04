@@ -331,20 +331,17 @@ body {
   color: var(--text-primary);
   border-bottom-left-radius: 8px;
 }
-
 .bubble.out {
   background: var(--outgoing-bubble);
   color: white;
   border-bottom-right-radius: 8px;
 }
-
 .message-time {
   font-size: 0.7rem;
   opacity: 0.7;
   margin-top: 6px;
   text-align: right;
 }
-
 .message-meta {
   display: flex;
   align-items: center;
@@ -354,11 +351,9 @@ body {
   font-size: 0.7rem;
   opacity: 0.75;
 }
-
 .message-time {
   margin-top: 0;
 }
-
 .message-status {
   display: inline-flex;
   align-items: center;
@@ -366,27 +361,22 @@ body {
   line-height: 1;
   user-select: none;
 }
-
 .message-status i {
   font-size: 0.85rem;
   opacity: 0.95;
 }
-
 .message-status.seen i {
   color: rgba(255, 255, 255, 0.9);
 }
-
 .bubble.in .message-status.seen i {
   color: var(--primary);
 }
-
 .input-area {
   background: var(--bg-surface);
   border-top: 1px solid var(--border-light);
   padding: 14px 18px;
   padding-bottom: calc(14px + env(safe-area-inset-bottom));
 }
-
 .input-wrapper {
   display: flex;
   align-items: center;
@@ -397,12 +387,10 @@ body {
   border: 1px solid var(--border-light);
   transition: all 0.2s;
 }
-
 .input-wrapper:focus-within {
   border-color: var(--primary);
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
 }
-
 .msg-input {
   flex: 1;
   background: transparent;
@@ -412,7 +400,6 @@ body {
   color: var(--text-primary);
   outline: none;
 }
-
 .icon-btn {
   width: 44px;
   height: 44px;
@@ -426,18 +413,15 @@ body {
   color: var(--text-secondary);
   border: none;
 }
-
 .icon-btn:hover {
   background: var(--bg-hover);
   transform: scale(1.05);
 }
-
 .send-btn {
   background: var(--primary-gradient);
   color: white;
   box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);
 }
-
 .attach-menu {
   position: absolute;
   bottom: 80px;
@@ -452,7 +436,6 @@ body {
   z-index: 60;
   border: 1px solid var(--border-light);
 }
-
 .scroll-bottom-btn {
   position: absolute;
   right: 18px;
@@ -471,40 +454,32 @@ body {
   z-index: 20;
   transition: transform 0.15s ease, opacity 0.15s ease, background 0.15s ease;
 }
-
 .scroll-bottom-btn:hover {
   background: var(--bg-hover);
   transform: translateY(-1px);
 }
-
 .scroll-bottom-btn:active {
   transform: translateY(0);
 }
-
 @media (max-width: 640px) {
   .auth-card {
     padding: 32px 22px;
     border-radius: 32px;
   }
-
   .bubble {
     max-width: 88%;
   }
-
   .msg-panel {
     padding: 16px 12px;
   }
-
   .input-area {
     padding-left: 12px;
     padding-right: 12px;
   }
-
   .scroll-bottom-btn {
     right: 12px;
     bottom: 88px;
   }
-
   .attach-menu {
     left: 12px;
     right: 12px;
@@ -514,7 +489,6 @@ body {
     padding: 12px 16px;
   }
 }
-
 .attach-item {
   display: flex;
   flex-direction: column;
@@ -524,7 +498,6 @@ body {
   font-weight: 600;
   cursor: pointer;
 }
-
 .attach-item i {
   font-size: 1.8rem;
   background: var(--primary-gradient);
