@@ -9,7 +9,6 @@
   let callSeconds = 0;
   let isCallMuted = false;
   let isVideoEnabled = true;
-
   // Demo users data
   const demoUsers = [
     { id: 'user1', name: 'John Doe', avatar: 'user-tie', status: 'online', lastSeen: 'now', email: 'john@example.com' },
@@ -17,7 +16,6 @@
     { id: 'user3', name: 'Mike Johnson', avatar: 'user-ninja', status: 'away', lastSeen: '30m', email: 'mike@example.com' },
     { id: 'user4', name: 'Sarah Brown', avatar: 'user-astronaut', status: 'offline', lastSeen: '2h', email: 'sarah@example.com' }
   ];
-
   // Load or initialize messages
   let messages = JSON.parse(localStorage.getItem('wavechat_messages'));
   if (!messages) {
@@ -35,7 +33,6 @@
     };
     localStorage.setItem('wavechat_messages', JSON.stringify(messages));
   }
-
   // Load or initialize conversations
   let conversations = JSON.parse(localStorage.getItem('wavechat_conversations'));
   if (!conversations) {
@@ -50,7 +47,6 @@
     });
     localStorage.setItem('wavechat_conversations', JSON.stringify(conversations));
   }
-
   // DOM Elements
   const authContainer = document.getElementById('authContainer');
   const mainApp = document.getElementById('mainApp');
@@ -80,7 +76,6 @@
   const onlineCount = document.getElementById('onlineCount');
   const menuToggle = document.getElementById('menuToggle');
   const profileBtn = document.getElementById('profileBtn');
-
   // Call modal elements
   const incomingCallModal = document.getElementById('incomingCallModal');
   const incomingCallAvatar = document.getElementById('incomingCallAvatar');
@@ -100,11 +95,9 @@
   const endCallBtn = document.getElementById('endCallBtn');
   const minimizeCallBtn = document.getElementById('minimizeCallBtn');
   const shareScreenBtn = document.getElementById('shareScreenBtn');
-
   // File inputs
   const photoInput = document.getElementById('photoInput');
   const fileInput = document.getElementById('fileInput');
-
   // Helper Functions
   function showToast(msg) {
     const t = document.createElement('div');
@@ -113,7 +106,6 @@
     document.body.appendChild(t);
     setTimeout(() => t.remove(), 2800);
   }
-
   function scrollToBottom() {
     setTimeout(() => {
       if (messagesContainer) {
@@ -121,18 +113,15 @@
       }
     }, 100);
   }
-
   function isNearBottom(el, thresholdPx = 80) {
     if (!el) return true;
     return el.scrollHeight - el.scrollTop - el.clientHeight <= thresholdPx;
   }
-
   function updateScrollBottomButton() {
     if (!messagesContainer || !scrollBottomBtn) return;
     const show = !isNearBottom(messagesContainer, 120);
     scrollBottomBtn.classList.toggle('hidden', !show);
   }
-
   function escapeHtml(str) {
     if (!str) return '';
     return str.replace(/[&<>]/g, function (m) {
@@ -142,14 +131,12 @@
       return m;
     });
   }
-
   function updateUI() {
     if (currentUser) {
       currentUserDisplayName.textContent = currentUser.displayName;
       currentUserEmail.textContent = currentUser.email;
     }
   }
-
   function loadConversations() {
     if (!conversationsList) return;
     conversationsList.innerHTML = '';
@@ -158,7 +145,6 @@
       if (u) addConvItem(cid, u, data);
     });
   }
-
   function addConvItem(cid, user, data) {
     const div = document.createElement('div');
     div.className = `conv-item ${currentChatId === cid ? 'active' : ''}`;
@@ -168,7 +154,6 @@
     div.innerHTML = `<div class="relative"><div class="avatar avatar-sm"><i class="fas fa-${user.avatar}"></i></div><span class="status-badge ${user.status}"></span></div><div class="flex-1 min-w-0"><div class="flex justify-between items-center"><span class="font-bold truncate">${escapeHtml(user.name)}</span><span class="text-xs opacity-70">${user.lastSeen}</span></div><p class="text-sm opacity-70 truncate">${escapeHtml((data.lastMessage || 'Say hello!').substring(0, 40))}</p></div>${unread > 0 ? `<span class="unread-badge">${unread}</span>` : ''}`;
     conversationsList.appendChild(div);
   }
-
   function selectChat(cid, user) {
     if (!user) return;
     currentChatId = cid;
@@ -179,20 +164,17 @@
     chatUserStatusText.textContent = user.status === 'online' ? 'Online' : user.status === 'away' ? 'Away' : 'Offline';
     welcomeScreen.classList.add('hidden');
     chatMessages.classList.remove('hidden');
-
     if (conversations[cid]?.unreadCount) {
       conversations[cid].unreadCount = 0;
       localStorage.setItem('wavechat_conversations', JSON.stringify(conversations));
       loadConversations();
     }
     loadMessages(cid);
-
     document.querySelectorAll('.conv-item').forEach(el => {
       el.classList.toggle('active', el.getAttribute('data-convid') === cid);
     });
     if (window.innerWidth < 768) closeSidebar();
   }
-
   function loadMessages(cid) {
     if (!chatMessages) return;
     chatMessages.innerHTML = '';
@@ -201,14 +183,12 @@
     scrollToBottom();
     updateScrollBottomButton();
   }
-
   function displayMsg(msg) {
     const isOut = msg.sender === 'current';
     const row = document.createElement('div');
     row.className = `msg-row ${isOut ? 'out' : ''}`;
     row.dataset.msgid = String(msg.id || '');
     let content = escapeHtml(msg.text);
-
     if (msg.type === 'image') {
       content = `<img src="${msg.text}" class="max-w-full rounded-xl max-h-56 cursor-pointer" onclick="window.open(this.src)">`;
     } else if (msg.type === 'location') {
@@ -216,7 +196,6 @@
     } else if (msg.type === 'file') {
       content = `<i class="fas fa-paperclip mr-1"></i>${escapeHtml(msg.text)}`;
     }
-
     if (!isOut && currentChatUser) {
       row.innerHTML = `<div class="avatar avatar-sm mr-2"><i class="fas fa-${currentChatUser.avatar}"></i></div><div class="bubble in">${content}<div class="message-meta"><div class="message-time">${msg.time}</div></div></div>`;
     } else {
@@ -229,7 +208,6 @@
     scrollToBottom();
     updateScrollBottomButton();
   }
-
   function setMessageStatus(cid, msgId, status) {
     if (!cid || !msgId) return;
     const list = messages[cid];
@@ -240,21 +218,17 @@
         localStorage.setItem('wavechat_messages', JSON.stringify(messages));
       }
     }
-
     const row = chatMessages?.querySelector(`[data-msgid="${String(msgId)}"]`);
     const statusEl = row?.querySelector('.message-status');
     const iconEl = statusEl?.querySelector('i');
     if (!statusEl || !iconEl) return;
-
     statusEl.dataset.status = status;
     statusEl.classList.toggle('seen', status === 'seen');
     iconEl.className = status === 'seen' ? 'fas fa-check-double' : 'fas fa-check';
     statusEl.setAttribute('aria-label', `Message ${status}`);
   }
-
   function saveAndSend(text, type = 'text', rawUrl = null) {
     if (!text.trim() || !currentChatId || !currentUser) return false;
-
     const newMsg = {
       id: Date.now(),
       text: rawUrl || text,
@@ -264,18 +238,15 @@
       status: 'sent'
     };
     displayMsg(newMsg);
-
     if (!messages[currentChatId]) messages[currentChatId] = [];
     messages[currentChatId].push(newMsg);
     localStorage.setItem('wavechat_messages', JSON.stringify(messages));
-
     if (conversations[currentChatId]) {
       conversations[currentChatId].lastMessage = text.substring(0, 40);
       conversations[currentChatId].lastMessageTime = new Date().toISOString();
       localStorage.setItem('wavechat_conversations', JSON.stringify(conversations));
       loadConversations();
     }
-
     // Auto-reply simulation
     setTimeout(() => {
       if (currentChatUser) {
@@ -297,10 +268,8 @@
         }
       }
     }, 1500);
-
     return true;
   }
-
   function sendMessage() {
     const txt = messageInput.value.trim();
     if (txt && currentChatId && currentUser) {
@@ -308,7 +277,6 @@
       messageInput.value = '';
     }
   }
-
   function loadOnlineUsers() {
     const online = demoUsers.filter(u => u.status === 'online');
     onlineCount.textContent = online.length;
