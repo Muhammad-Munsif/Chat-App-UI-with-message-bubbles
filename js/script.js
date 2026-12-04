@@ -357,46 +357,34 @@
     const name = document.getElementById('registerName').value;
     const email = document.getElementById('registerEmail').value;
     const password = document.getElementById('registerPassword').value;
-
     if (!name || !email || !password) {
       showToast('Please fill all fields');
       return;
     }
-
     currentUser = { uid: 'currentUser', displayName: name, email: email };
-
     localStorage.setItem('wavechat_current_user', JSON.stringify(currentUser));
     localStorage.setItem('wavechat_logged_in', 'true');
-
     updateUI();
     loadConversations();
     loadOnlineUsers();
-
     authContainer.classList.add('hidden');
     mainApp.classList.add('active');
-
     showToast(`Welcome ${name}!`);
-
     setTimeout(() => {
       const firstConv = document.querySelector('.conv-item');
       if (firstConv) firstConv.click();
     }, 200);
   }
-
   function logout() {
     currentUser = null;
     currentChatId = null;
     currentChatUser = null;
-
     localStorage.removeItem('wavechat_current_user');
     localStorage.removeItem('wavechat_logged_in');
-
     authContainer.classList.remove('hidden');
     mainApp.classList.remove('active');
-
     showToast('Logged out successfully');
   }
-
   // Call Functions
   async function startAudioCall() {
     if (!currentUser || !currentChatUser) return showToast('Select a chat first');
@@ -405,7 +393,6 @@
       showIncomingCall('audio');
     } catch (e) { showToast('Microphone access needed'); }
   }
-
   async function startVideoCall() {
     if (!currentUser || !currentChatUser) return showToast('Select a chat first');
     try {
@@ -413,21 +400,18 @@
       showIncomingCall('video');
     } catch (e) { showToast('Camera access needed'); }
   }
-
   function showIncomingCall(type) {
     incomingCallAvatar.innerHTML = `<i class="fas fa-${currentChatUser.avatar}"></i>`;
     incomingCallName.textContent = currentChatUser.name;
     incomingCallType.textContent = `Incoming ${type} call...`;
     incomingCallModal.classList.add('active');
   }
-
   function acceptCall() {
     incomingCallModal.classList.remove('active');
     if (localStream && localVideo) localVideo.srcObject = localStream;
     callUserName.textContent = currentChatUser.name;
     callUserAvatar.innerHTML = `<i class="fas fa-${currentChatUser.avatar}"></i>`;
     callStatus.textContent = 'Connected';
-
     setTimeout(() => {
       const canvas = document.createElement('canvas');
       canvas.width = 640; canvas.height = 480;
@@ -440,17 +424,14 @@
       const stream = canvas.captureStream(10);
       if (remoteVideo) remoteVideo.srcObject = stream;
     }, 500);
-
     callModal.classList.add('active');
     startCallTimer();
   }
-
   function declineCall() {
     if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
     incomingCallModal.classList.remove('active');
     showToast('Call declined');
   }
-
   function endCall() {
     if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
     callModal.classList.remove('active');
