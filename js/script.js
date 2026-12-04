@@ -321,38 +321,29 @@
       onlineUsers.appendChild(div);
     });
   }
-
   // Auth Functions
   function login() {
     const email = document.getElementById('loginEmail').value;
     const password = document.getElementById('loginPassword').value;
-
     if (!email || !password) {
       showToast('Please enter email and password');
       return;
     }
-
     const name = email.split('@')[0];
     currentUser = { uid: 'currentUser', displayName: name, email: email };
-
     localStorage.setItem('wavechat_current_user', JSON.stringify(currentUser));
     localStorage.setItem('wavechat_logged_in', 'true');
-
     updateUI();
     loadConversations();
     loadOnlineUsers();
-
     authContainer.classList.add('hidden');
     mainApp.classList.add('active');
-
     showToast(`Welcome ${name}!`);
-
     setTimeout(() => {
       const firstConv = document.querySelector('.conv-item');
       if (firstConv) firstConv.click();
     }, 200);
   }
-
   function register() {
     const name = document.getElementById('registerName').value;
     const email = document.getElementById('registerEmail').value;
