@@ -161,28 +161,24 @@ body {
   transition: all 0.2s;
   box-shadow: 0 6px 12px -4px rgba(37, 99, 235, 0.3);
 }
-
 .avatar-sm {
   width: 44px;
   height: 44px;
   font-size: 1.2rem;
   border-radius: 14px;
 }
-
 .avatar-md {
   width: 52px;
   height: 52px;
   font-size: 1.4rem;
   border-radius: 18px;
 }
-
 .avatar-lg {
   width: 80px;
   height: 80px;
   font-size: 2rem;
   border-radius: 24px;
 }
-
 .status-badge {
   position: absolute;
   bottom: 2px;
@@ -192,19 +188,15 @@ body {
   border-radius: 50%;
   border: 3px solid var(--bg-sidebar);
 }
-
 .online {
   background: var(--success);
 }
-
 .away {
   background: var(--warning);
 }
-
 .offline {
   background: var(--text-secondary);
 }
-
 .conv-item {
   display: flex;
   align-items: center;
@@ -216,18 +208,15 @@ body {
   transition: all 0.25s;
   background: transparent;
 }
-
 .conv-item:hover {
   background: var(--bg-hover);
   transform: translateX(2px);
 }
-
 .conv-item.active {
   background: var(--primary-gradient);
   color: white;
   box-shadow: var(--shadow-md);
 }
-
 .unread-badge {
   background: var(--primary-gradient);
   color: white;
@@ -237,7 +226,6 @@ body {
   border-radius: 30px;
   margin-left: auto;
 }
-
 .online-strip {
   display: flex;
   gap: 18px;
@@ -247,11 +235,9 @@ body {
   background: var(--bg-surface);
   border-bottom: 1px solid var(--border-light);
 }
-
 .online-strip::-webkit-scrollbar {
   height: 3px;
 }
-
 .online-item {
   display: flex;
   flex-direction: column;
@@ -261,18 +247,15 @@ body {
   min-width: 70px;
   transition: transform 0.2s;
 }
-
 .online-item:active {
   transform: scale(0.96);
 }
-
 .online-item .avatar {
   width: 56px;
   height: 56px;
   font-size: 1.4rem;
   border-radius: 18px;
 }
-
 .msg-panel {
   flex: 1;
   min-height: 0;
@@ -284,18 +267,15 @@ body {
   scroll-behavior: smooth;
   -webkit-overflow-scrolling: touch;
 }
-
 .msg-row {
   display: flex;
   margin-bottom: 12px;
   animation: fadeSlide 0.25s ease;
   min-width: 0;
 }
-
 .msg-row.out {
   justify-content: flex-end;
 }
-
 .bubble {
   max-width: 75%;
   padding: 12px 18px;
