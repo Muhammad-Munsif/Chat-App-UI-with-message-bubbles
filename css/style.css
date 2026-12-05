@@ -4,11 +4,9 @@
   box-sizing: border-box;
   font-family: 'Inter', sans-serif;
 }
-
 html {
   height: 100%;
 }
-
 :root {
   --primary: #2563eb;
   --primary-gradient: linear-gradient(135deg, #2563eb, #7c3aed, #db2777);
@@ -28,7 +26,6 @@ html {
   --shadow-md: 0 8px 20px -6px rgba(0, 0, 0, 0.1);
   --shadow-lg: 0 20px 40px -12px rgba(0, 0, 0, 0.15);
 }
-
 [data-theme="dark"] {
   --primary: #3b82f6;
   --primary-gradient: linear-gradient(135deg, #3b82f6, #8b5cf6, #ec4899);
@@ -42,7 +39,6 @@ html {
   --incoming-bubble: #1e293b;
   --outgoing-bubble: #3b82f6;
 }
-
 body {
   background: var(--bg-main);
   color: var(--text-primary);
@@ -52,7 +48,6 @@ body {
   overflow: hidden;
   transition: all 0.3s ease;
 }
-
 .auth-container-full {
   position: fixed;
   inset: 0;
@@ -63,11 +58,9 @@ body {
   justify-content: center;
   transition: all 0.3s ease;
 }
-
 .auth-container-full.hidden {
   display: none;
 }
-
 .auth-card {
   width: 100%;
   max-width: 480px;
@@ -78,7 +71,6 @@ body {
   margin: 20px;
   animation: fadeSlideUp 0.4s ease;
 }
-
 @keyframes fadeSlideUp {
   from {
     opacity: 0;
@@ -90,17 +82,14 @@ body {
     transform: translateY(0);
   }
 }
-
 .main-app {
   display: none;
   width: 100%;
   height: 100%;
 }
-
 .main-app.active {
   display: flex;
 }
-
 .app {
   display: flex;
   height: 100%;
@@ -110,7 +99,6 @@ body {
   position: relative;
   background: var(--bg-main);
 }
-
 .sidebar {
   width: 360px;
   min-width: 280px;
@@ -125,7 +113,6 @@ body {
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }
-
 @media (max-width: 768px) {
   .sidebar {
     position: fixed;
@@ -138,11 +125,9 @@ body {
     z-index: 1000;
     border-radius: 0 24px 24px 0;
   }
-
   .sidebar.active {
     transform: translateX(0);
   }
-
   .overlay {
     position: fixed;
     inset: 0;
@@ -151,12 +136,10 @@ body {
     z-index: 999;
     transition: all 0.3s;
   }
-
   .overlay.hidden {
     display: none;
   }
 }
-
 .chat {
   flex: 1;
   display: flex;
@@ -166,7 +149,6 @@ body {
   height: 100%;
   overflow: hidden;
 }
-
 .avatar {
   display: flex;
   align-items: center;
