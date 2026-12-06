@@ -4,7 +4,7 @@
    Get free account: https://www.emailjs.com/
    ═══════════════════════════════════════════════════════════════ */
 const EMAILJS = {
-  PUBLIC_KEY: 'YOUR_PUBLIC_KEY',
+  PUBLIC_KEY: 'tOdj8_5EBkDLEGKXq',
   SERVICE_ID: 'YOUR_SERVICE_ID',
   OTP_TEMPLATE_ID: 'YOUR_OTP_TEMPLATE_ID',
   RESET_TEMPLATE_ID: 'YOUR_RESET_TEMPLATE_ID',
