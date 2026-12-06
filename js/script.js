@@ -1,4 +1,4 @@
-<script>
+
 /* ═══════════════════════════════════════════════════════════════
    EMAILJS CONFIG — replace with your own keys
    Get free account: https://www.emailjs.com/
@@ -610,4 +610,3 @@ try { if (window.emailjs) emailjs.init(EMAILJS.PUBLIC_KEY); } catch(e) {}
   }
   init();
 })();
-</script>
