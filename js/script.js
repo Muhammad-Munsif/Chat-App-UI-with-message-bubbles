@@ -12,7 +12,6 @@ const EMAILJS = {
   enabled: false  // ← set true after adding real keys
 };
 try { if (window.emailjs) emailjs.init(EMAILJS.PUBLIC_KEY); } catch(e) {}
-
 /* ═══════════════════════════════════════════════════════════════
    APP
    ═══════════════════════════════════════════════════════════════ */
@@ -21,16 +20,13 @@ try { if (window.emailjs) emailjs.init(EMAILJS.PUBLIC_KEY); } catch(e) {}
   let currentUser = null, currentChatId = null, currentChatUser = null;
   let localStream = null, callTimerInterval = null, callSeconds = 0, isCallMuted = false, isVideoEnabled = true;
   let pendingOtp = null, pendingOtpEmail = null;
-
   const demoUsers = [
     { id:'user1', name:'John Doe',     avatar:'user-tie',        status:'online',  lastSeen:'now', email:'john@example.com' },
     { id:'user2', name:'Alice Smith',  avatar:'user-graduate',   status:'online',  lastSeen:'2m',  email:'alice@example.com' },
     { id:'user3', name:'Mike Johnson', avatar:'user-ninja',      status:'away',    lastSeen:'30m', email:'mike@example.com' },
     { id:'user4', name:'Sarah Brown',  avatar:'user-astronaut',  status:'offline', lastSeen:'2h',  email:'sarah@example.com' }
   ];
-
   const toneOf = id => id.split('').reduce((a,c) => a + c.charCodeAt(0), 0) % 8;
-
   let messages = JSON.parse(localStorage.getItem('wavechat_messages'));
   if (!messages) {
     messages = {
@@ -51,7 +47,6 @@ try { if (window.emailjs) emailjs.init(EMAILJS.PUBLIC_KEY); } catch(e) {}
     });
     localStorage.setItem('wavechat_conversations', JSON.stringify(conversations));
   }
-
   /* ---------- DOM ---------- */
   const $ = id => document.getElementById(id);
   const authContainer=$('authContainer'), mainApp=$('mainApp'), sidebar=$('sidebar'), overlay=$('overlay');
@@ -68,7 +63,6 @@ try { if (window.emailjs) emailjs.init(EMAILJS.PUBLIC_KEY); } catch(e) {}
   const callMuteBtn=$('callMuteBtn'), callVideoBtn=$('callVideoBtn'), callTimer=$('callTimer');
   const acceptCallBtn=$('acceptCallBtn'), declineCallBtn=$('declineCallBtn'), endCallBtn=$('endCallBtn'), minimizeCallBtn=$('minimizeCallBtn'), shareScreenBtn=$('shareScreenBtn');
   const photoInput=$('photoInput'), fileInput=$('fileInput');
-
   /* ---------- helpers ---------- */
   function showToast(msg) {
     const t = document.createElement('div');
@@ -95,7 +89,6 @@ try { if (window.emailjs) emailjs.init(EMAILJS.PUBLIC_KEY); } catch(e) {}
     }
   }
   function isValidEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
-
   /* ---------- conversation list ---------- */
   function loadConversations() {
     if (!conversationsList) return;
@@ -128,7 +121,6 @@ try { if (window.emailjs) emailjs.init(EMAILJS.PUBLIC_KEY); } catch(e) {}
       ${unread>0 ? `<span class="text-[0.68rem] font-bold px-2.5 py-1 rounded-full min-w-[22px] text-center ${currentChatId===cid?'bg-white/25':'grad-bg text-white'}">${unread}</span>` : ''}`;
     conversationsList.appendChild(div);
   }
-
   /* ---------- chat select ---------- */
   function selectChat(cid, user) {
     if (!user) return;
