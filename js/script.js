@@ -158,7 +158,6 @@ try { if (window.emailjs) emailjs.init(EMAILJS.PUBLIC_KEY); } catch(e) {}
     chatMessages.innerHTML = '';
     const msgs = messages[cid] || [];
     let lastDay = null;
-
     msgs.forEach((msg, i) => {
       const msgDate = msg.ts ? new Date(msg.ts) : new Date();
       const dKey = msgDate.toDateString();
@@ -169,21 +168,17 @@ try { if (window.emailjs) emailjs.init(EMAILJS.PUBLIC_KEY); } catch(e) {}
         chatMessages.appendChild(div);
         lastDay = dKey;
       }
-
       const isOut = msg.sender === 'current';
       const prev = msgs[i-1], next = msgs[i+1];
       const groupStart = !prev || prev.sender !== msg.sender;
-      const groupEnd   = !next || next.sender !== msg.sender;
-
+      const groupEnd   = !next || next.sender !== msg.sender
       const row = document.createElement('div');
       row.className = `flex gap-2 items-end min-w-0 animate-fadeIn ${isOut?'justify-end':''} ${groupStart?'mt-3.5':'mt-0.5'}`;
       row.dataset.msgid = String(msg.id || '');
-
       let content = escapeHtml(msg.text);
       if (msg.type === 'image') content = `<img src="${msg.text}" class="max-w-full rounded-xl max-h-56 cursor-pointer" onclick="window.open(this.src)" alt="">`;
       else if (msg.type === 'location') content = `<i class="fas fa-map-marker-alt mr-1"></i><a href="${msg.text}" target="_blank" rel="noopener" class="underline">My Location</a>`;
       else if (msg.type === 'file') content = `<i class="fas fa-paperclip mr-1"></i>${escapeHtml(msg.text)}`;
-
       const bubbleBase = 'max-w-[75%] md:max-w-[75%] max-sm:max-w-[88%] px-3.5 py-2.5 text-[0.94rem] leading-snug break-words shadow-sm relative';
       const tailIn  = groupEnd ? 'rounded-bl-[4px]' : '';
       const tailOut = groupEnd ? 'rounded-br-[4px]' : '';
@@ -211,11 +206,9 @@ try { if (window.emailjs) emailjs.init(EMAILJS.PUBLIC_KEY); } catch(e) {}
       }
       chatMessages.appendChild(row);
     });
-
     scrollToBottom();
     updateScrollBottomButton();
   }
-
   /* ---------- message send ---------- */
   function saveAndSend(text, type='text', rawUrl=null) {
     if (!text.trim() || !currentChatId || !currentUser) return false;
@@ -230,7 +223,6 @@ try { if (window.emailjs) emailjs.init(EMAILJS.PUBLIC_KEY); } catch(e) {}
       loadConversations();
     }
     loadMessages(currentChatId);
-
     setTimeout(() => {
       if (currentChatUser) {
         setMessageStatus(currentChatId, newMsg.id, 'seen');
@@ -259,7 +251,6 @@ try { if (window.emailjs) emailjs.init(EMAILJS.PUBLIC_KEY); } catch(e) {}
     const txt = messageInput.value.trim();
     if (txt && currentChatId && currentUser) { saveAndSend(txt, 'text', txt); messageInput.value = ''; }
   }
-
   /* ---------- online strip ---------- */
   function loadOnlineUsers() {
     const online = demoUsers.filter(u => u.status === 'online');
