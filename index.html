@@ -139,16 +139,12 @@
     }
   </style>
 </head>
-
 <body class="bg-[var(--bg-main)] text-[var(--text-1)]">
-
   <!-- ═══════════════ AUTH ═══════════════ -->
   <div id="authContainer"
     class="fixed inset-0 z-[2000] flex items-center justify-center p-4
      bg-[radial-gradient(1200px_600px_at_10%_0%,rgba(37,99,235,.15),transparent_60%),radial-gradient(900px_500px_at_100%_100%,rgba(219,39,119,.12),transparent_60%),var(--bg-main)]">
-
     <div class="w-full max-w-md bg-[var(--bg-surface)] rounded-3xl p-8 md:p-11 shadow-2xl animate-rise">
-
       <div class="text-center mb-8">
         <div
           class="w-20 h-20 mx-auto mb-4 rounded-3xl flex items-center justify-center text-white avatar-tone-0 shadow-lg">
@@ -157,7 +153,6 @@
         <h2 class="text-3xl font-extrabold grad-text">WaveChat</h2>
         <p class="mt-2 text-[var(--text-2)]">Connect with friends around the world</p>
       </div>
-
       <!-- Tabs -->
       <div class="flex gap-2 mb-6 bg-[var(--bg-main)] p-1 rounded-2xl">
         <div class="auth-tab flex-1 text-center font-semibold py-3 rounded-xl cursor-pointer transition"
@@ -167,7 +162,6 @@
         <div class="auth-tab flex-1 text-center font-semibold py-3 rounded-xl cursor-pointer transition" data-tab="otp">
           OTP</div>
       </div>
-
       <!-- LOGIN -->
       <div id="loginForm" class="space-y-3">
         <div>
@@ -177,11 +171,9 @@
         </div>
         <input type="password" id="loginPassword" value="demo123" placeholder="Password"
           class="auth-input w-full px-4 py-3.5 rounded-xl border-2 border-[var(--border)] bg-[var(--bg-main)] text-[var(--text-1)] outline-none focus:border-[var(--primary)] focus:ring-4 focus:ring-blue-500/10 transition" />
-
         <button id="doLogin"
           class="w-full py-3 rounded-xl text-white font-bold text-lg grad-bg shadow-lg hover:opacity-95 transition">Sign
           In</button>
-
         <div class="flex justify-between items-center text-sm pt-1">
           <button id="forgotPwdBtn" class="text-[var(--primary)] font-semibold hover:underline"><i
               class="fas fa-key mr-1"></i> Forgot password?</button>
@@ -189,7 +181,6 @@
         <p class="text-center text-sm text-[var(--text-2)]"><i class="fas fa-info-circle"></i> Demo: any email/password
         </p>
       </div>
-
       <!-- REGISTER -->
       <div id="registerForm" class="space-y-3 hidden">
         <input type="text" id="registerName" value="Demo User" placeholder="Full name"
@@ -205,7 +196,6 @@
           class="w-full py-3 rounded-xl text-white font-bold text-lg grad-bg shadow-lg hover:opacity-95 transition">Create
           Account</button>
       </div>
-
       <!-- OTP -->
       <div id="otpForm" class="space-y-3 hidden">
         <p class="text-sm text-[var(--text-2)] text-center">We'll email you a 6-digit code.</p>
@@ -214,7 +204,6 @@
         <button id="sendOtpBtn"
           class="w-full py-3 rounded-xl text-white font-bold grad-bg shadow-lg hover:opacity-95 transition"><i
             class="fas fa-paper-plane mr-2"></i>Send Code</button>
-
         <div id="otpVerifyBlock" class="hidden space-y-3 pt-2 border-t border-[var(--border)]">
           <input type="text" id="otpInput" inputmode="numeric" maxlength="6" placeholder="• • • • • •"
             class="w-full px-4 py-3.5 rounded-xl border-2 border-[var(--border)] bg-[var(--bg-main)] text-center tracking-[0.6em] text-xl font-bold outline-none focus:border-[var(--primary)]" />
@@ -225,7 +214,6 @@
       </div>
     </div>
   </div>
-
   <!-- ═══════════════ APP ═══════════════ -->
   <div id="mainApp" class="hidden w-full h-[100dvh]">
     <div class="flex h-full w-full max-w-[1600px] mx-auto relative">
