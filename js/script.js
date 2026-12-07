@@ -269,12 +269,10 @@ try { if (window.emailjs) emailjs.init(EMAILJS.PUBLIC_KEY); } catch(e) {}
       onlineUsers.appendChild(div);
     });
   }
-
   /* ═══════════════ EMAIL ═══════════════ */
   async function sendOtpEmail(toEmail) {
     const code = String(Math.floor(100000 + Math.random()*900000));
     pendingOtp = code; pendingOtpEmail = toEmail;
-
     if (!EMAILJS.enabled) {
       // Demo fallback: show code in toast (no real email)
       showToast(`📧 Demo OTP for ${toEmail}: ${code}`);
@@ -295,7 +293,6 @@ try { if (window.emailjs) emailjs.init(EMAILJS.PUBLIC_KEY); } catch(e) {}
       return false;
     }
   }
-
   async function sendResetEmail(toEmail) {
     if (!EMAILJS.enabled) {
       showToast(`📧 Demo reset link would be sent to ${toEmail}`);
@@ -315,7 +312,6 @@ try { if (window.emailjs) emailjs.init(EMAILJS.PUBLIC_KEY); } catch(e) {}
       return false;
     }
   }
-
   function emailChat() {
     if (!currentChatUser || !currentChatId) return showToast('Select a chat first');
     const msgs = messages[currentChatId] || [];
@@ -333,7 +329,6 @@ try { if (window.emailjs) emailjs.init(EMAILJS.PUBLIC_KEY); } catch(e) {}
     window.location.href = `mailto:${currentChatUser.email}?subject=${subject}&body=${body}`;
     showToast('Opening your email app...');
   }
-
   function emailProfile() {
     if (!currentUser) return;
     const subject = encodeURIComponent(`WaveChat profile — ${currentUser.displayName}`);
@@ -343,7 +338,6 @@ try { if (window.emailjs) emailjs.init(EMAILJS.PUBLIC_KEY); } catch(e) {}
     window.location.href = `mailto:?subject=${subject}&body=${body}`;
     showToast('Opening email app...');
   }
-
   /* ---------- auth ---------- */
   function finishLogin(user, msg) {
     currentUser = user;
@@ -379,7 +373,6 @@ try { if (window.emailjs) emailjs.init(EMAILJS.PUBLIC_KEY); } catch(e) {}
     authContainer.classList.remove('hidden'); mainApp.classList.add('hidden');
     showToast('Logged out');
   }
-
   /* ---------- calls ---------- */
   async function startAudioCall() {
     if (!currentUser || !currentChatUser) return showToast('Select a chat first');
