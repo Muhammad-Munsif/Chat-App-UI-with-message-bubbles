@@ -449,7 +449,6 @@ try { if (window.emailjs) emailjs.init(EMAILJS.PUBLIC_KEY); } catch(e) {}
       showToast('Screen sharing started');
     } catch { showToast('Screen share cancelled'); }
   }
-
   /* ---------- ui ---------- */
   function toggleSidebar() { sidebar.classList.toggle('max-md:-translate-x-full'); sidebar.classList.toggle('max-md:translate-x-0'); overlay.classList.toggle('hidden'); }
   function closeSidebar() { sidebar.classList.add('max-md:-translate-x-full'); sidebar.classList.remove('max-md:translate-x-0'); overlay.classList.add('hidden'); }
@@ -477,7 +476,6 @@ try { if (window.emailjs) emailjs.init(EMAILJS.PUBLIC_KEY); } catch(e) {}
       setTimeout(() => { const f = document.querySelector('[data-convid]'); if (f) f.click(); }, 300);
     }
   }
-
   /* ---------- tab switching ---------- */
   function setAuthTab(name) {
     ['login','register','otp'].forEach(t => {
@@ -491,16 +489,13 @@ try { if (window.emailjs) emailjs.init(EMAILJS.PUBLIC_KEY); } catch(e) {}
       tab.classList.toggle('text-[var(--text-2)]', !isActive);
     });
   }
-
   /* ---------- init ---------- */
   function init() {
     initTheme(); checkLoginStatus();
     setAuthTab('login');
-
     document.querySelectorAll('.auth-tab').forEach(tab => {
       tab.addEventListener('click', () => setAuthTab(tab.dataset.tab));
     });
-
     $('doLogin').addEventListener('click', login);
     $('doRegister').addEventListener('click', register);
     $('forgotPwdBtn').addEventListener('click', () => {
@@ -508,7 +503,6 @@ try { if (window.emailjs) emailjs.init(EMAILJS.PUBLIC_KEY); } catch(e) {}
       if (!isValidEmail(email)) return showToast('Enter a valid email first');
       sendResetEmail(email);
     });
-
     $('sendOtpBtn').addEventListener('click', async () => {
       const email = $('otpEmail').value.trim();
       if (!isValidEmail(email)) return showToast('Enter a valid email');
@@ -522,7 +516,6 @@ try { if (window.emailjs) emailjs.init(EMAILJS.PUBLIC_KEY); } catch(e) {}
       finishLogin({ uid:'currentUser', displayName:pendingOtpEmail.split('@')[0], email:pendingOtpEmail }, 'Verified — welcome!');
       pendingOtp = null; pendingOtpEmail = null;
     });
-
     themeToggle.addEventListener('click', toggleTheme);
     logoutBtn.addEventListener('click', logout);
     sendButton.addEventListener('click', sendMessage);
@@ -543,7 +536,6 @@ try { if (window.emailjs) emailjs.init(EMAILJS.PUBLIC_KEY); } catch(e) {}
     profileBtn.addEventListener('click', emailProfile);
     scrollBottomBtn.addEventListener('click', scrollToBottom);
     messagesContainer.addEventListener('scroll', updateScrollBottomButton, { passive:true });
-
     searchInput.addEventListener('input', e => {
       const term = e.target.value.toLowerCase();
       document.querySelectorAll('[data-convid]').forEach(i => {
@@ -557,7 +549,6 @@ try { if (window.emailjs) emailjs.init(EMAILJS.PUBLIC_KEY); } catch(e) {}
       if (attachmentMenu && attachBtn && !attachmentMenu.contains(e.target) && !attachBtn.contains(e.target))
         attachmentMenu.classList.add('hidden');
     });
-
     $('photoAttach').addEventListener('click', () => { photoInput.click(); attachmentMenu.classList.add('hidden'); });
     $('fileAttach').addEventListener('click', () => { fileInput.click(); attachmentMenu.classList.add('hidden'); });
     $('emailAttach').addEventListener('click', () => { attachmentMenu.classList.add('hidden'); emailChat(); });
