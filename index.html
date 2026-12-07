@@ -1,12 +1,10 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
-
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#2563eb" />
   <title>WaveChat · Email + Tailwind</title>
-
   <!-- Tailwind CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- EmailJS SDK -->
@@ -14,7 +12,6 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
     rel="stylesheet">
-
   <!-- Tailwind config: map dark mode to data-theme -->
   <script>
     tailwind.config = {
@@ -39,7 +36,6 @@
       }
     };
   </script>
-
   <!-- Minimal CSS: variables, keyframes, gradient text, avatar tones, safe-area -->
   <style>
     :root {
@@ -57,7 +53,6 @@
       --in-bubble: #f1f5f9;
       --out-bubble: #2563eb;
     }
-
     [data-theme="dark"] {
       --primary: #3b82f6;
       --primary-grad: linear-gradient(135deg, #3b82f6, #8b5cf6, #ec4899);
@@ -70,12 +65,10 @@
       --in-bubble: #1e293b;
       --out-bubble: #3b82f6;
     }
-
     html,
     body {
       height: 100%;
     }
-
     body {
       font-family: 'Inter', sans-serif;
       background: var(--bg-main);
@@ -83,7 +76,6 @@
       transition: background .3s, color .3s;
       overflow: hidden;
     }
-
     /* gradient text helper */
     .grad-text {
       background: var(--primary-grad);
@@ -91,73 +83,57 @@
       background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-
     .grad-bg {
       background: var(--primary-grad);
     }
-
     /* safe area */
     .safe-b {
       padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
     }
-
     /* per-user avatar tones */
     .avatar-tone-0 {
       background: linear-gradient(135deg, #2563eb, #7c3aed);
     }
-
     .avatar-tone-1 {
       background: linear-gradient(135deg, #10b981, #06b6d4);
     }
-
     .avatar-tone-2 {
       background: linear-gradient(135deg, #f59e0b, #ef4444);
     }
-
     .avatar-tone-3 {
       background: linear-gradient(135deg, #db2777, #8b5cf6);
     }
-
     .avatar-tone-4 {
       background: linear-gradient(135deg, #0891b2, #2563eb);
     }
-
     .avatar-tone-5 {
       background: linear-gradient(135deg, #84cc16, #10b981);
     }
-
     .avatar-tone-6 {
       background: linear-gradient(135deg, #f97316, #db2777);
     }
-
     .avatar-tone-7 {
       background: linear-gradient(135deg, #6366f1, #0ea5e9);
     }
-
     /* typing dots */
     @keyframes blink {
-
       0%,
       60%,
       100% {
         opacity: .3;
         transform: translateY(0)
       }
-
       30% {
         opacity: 1;
         transform: translateY(-3px)
       }
     }
-
     .typing-dot {
       animation: blink 1.2s infinite;
     }
-
     .typing-dot:nth-child(2) {
       animation-delay: .2s;
     }
-
     .typing-dot:nth-child(3) {
       animation-delay: .4s;
     }
