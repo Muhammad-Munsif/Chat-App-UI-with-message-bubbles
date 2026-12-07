@@ -217,7 +217,6 @@
   <!-- ═══════════════ APP ═══════════════ -->
   <div id="mainApp" class="hidden w-full h-[100dvh]">
     <div class="flex h-full w-full max-w-[1600px] mx-auto relative">
-
       <!-- SIDEBAR -->
       <aside id="sidebar"
         class="w-[360px] min-w-[280px] h-full flex flex-col bg-[var(--bg-surface)] border-r border-[var(--border)] z-50 overflow-y-auto
@@ -246,7 +245,6 @@
               class="w-full pl-12 pr-4 py-3 rounded-2xl outline-none border-[1.5px] border-[var(--border)] bg-[var(--bg-main)] text-[var(--text-1)] focus:border-[var(--primary)] transition" />
           </div>
         </div>
-
         <div class="py-2 border-b border-[var(--border)]">
           <div class="flex justify-between px-4 mb-2">
             <span class="font-bold text-xs uppercase tracking-wider text-[var(--text-2)]">Online</span>
@@ -254,9 +252,7 @@
           </div>
           <div id="onlineUsers" class="flex gap-4 overflow-x-auto px-4 py-2.5"></div>
         </div>
-
         <div id="conversationsList" class="flex-1 overflow-y-auto py-2"></div>
-
         <div id="profileBtn"
           class="border-t border-[var(--border)] p-4 flex items-center gap-3 cursor-pointer hover:bg-[var(--bg-hover)] transition">
           <div class="relative">
@@ -273,11 +269,9 @@
           <i class="fas fa-chevron-right text-[var(--text-2)]"></i>
         </div>
       </aside>
-
       <!-- overlay (mobile) -->
       <div id="overlay"
         class="hidden max-md:fixed max-md:inset-0 max-md:bg-black/55 max-md:backdrop-blur-sm max-md:z-[999]"></div>
-
       <!-- CHAT -->
       <main class="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
         <!-- header -->
@@ -311,7 +305,6 @@
                 class="fas fa-envelope"></i></button>
           </div>
         </div>
-
         <!-- messages -->
         <div id="messagesContainer"
           class="flex-1 min-h-0 overflow-y-auto px-4 py-5 flex flex-col gap-[2px] scroll-smooth">
@@ -324,12 +317,10 @@
           </div>
           <div id="chatMessages" class="hidden w-full"></div>
         </div>
-
         <button id="scrollBottomBtn" aria-label="Scroll to latest"
           class="hidden absolute right-4 bottom-[88px] w-11 h-11 rounded-full bg-[var(--bg-surface)] border border-[var(--border)] text-[var(--text-1)] flex items-center justify-center shadow-lg hover:-translate-y-0.5 hover:text-[var(--primary)] transition">
           <i class="fas fa-arrow-down"></i>
         </button>
-
         <!-- input -->
         <div class="relative bg-[var(--bg-surface)] border-t border-[var(--border)] px-4 py-3 safe-b">
           <div
@@ -343,7 +334,6 @@
               class="w-10 h-10 rounded-full flex items-center justify-center text-white grad-bg shadow-lg hover:scale-105 transition"><i
                 class="fas fa-paper-plane"></i></button>
           </div>
-
           <div id="attachmentMenu"
             class="hidden absolute bottom-[78px] left-4 bg-[var(--bg-surface)] rounded-2xl shadow-2xl p-2.5 flex gap-1 border border-[var(--border)] z-50 animate-rise">
             <div
@@ -371,7 +361,6 @@
       </main>
     </div>
   </div>
-
   <!-- ═══════════════ CALL MODALS ═══════════════ -->
   <div id="incomingCallModal"
     class="hidden fixed inset-0 z-[2000] items-center justify-center p-4 bg-black/85 backdrop-blur-md">
@@ -393,7 +382,6 @@
       </div>
     </div>
   </div>
-
   <div id="callModal"
     class="hidden fixed inset-0 z-[2000] items-center justify-center p-4 bg-black/85 backdrop-blur-md">
     <div class="w-[95%] max-w-[1100px] bg-[var(--bg-surface)] rounded-3xl overflow-hidden">
@@ -443,12 +431,9 @@
       </div>
     </div>
   </div>
-
   <input type="file" id="photoInput" class="hidden" accept="image/*" />
   <input type="file" id="fileInput" class="hidden" accept="*/*" />
-
   <!-- ═══════════════ SCRIPT ═══════════════ -->
   <script src="js/script.js"></script>
 </body>
-
 </html>
