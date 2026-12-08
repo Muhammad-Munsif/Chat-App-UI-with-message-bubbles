@@ -1,463 +1,676 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
-
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover" />
   <meta name="theme-color" content="#2563eb" />
-  <title>WaveChat · Email + Tailwind</title>
-  <!-- Tailwind CDN -->
+  <title>WaveChat · Complete Messaging Solution</title>
+  <!-- Tailwind via CDN + minimal custom overrides -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- EmailJS SDK -->
-  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <!-- Font Awesome for icons (used sparingly) -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
-    rel="stylesheet">
-  <!-- Tailwind config: map dark mode to data-theme -->
-  <script>
-    tailwind.config = {
-      darkMode: ['selector', '[data-theme="dark"]'],
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Inter', 'sans-serif'] },
-          colors: {
-            brand: { DEFAULT: '#2563eb', 600: '#2563eb', 700: '#1d4ed8' },
-            surface: { DEFAULT: '#ffffff', dark: '#1e293b' },
-            ink: { DEFAULT: '#0f172a', dark: '#f1f5f9' }
-          },
-          animation: {
-            rise: 'rise .45s cubic-bezier(.34,1.56,.64,1)',
-            fadeIn: 'fadeIn .22s ease'
-          },
-          keyframes: {
-            rise: { from: { opacity: 0, transform: 'translateY(24px)' }, to: { opacity: 1, transform: 'translateY(0)' } },
-            fadeIn: { from: { opacity: 0, transform: 'translateY(6px)' }, to: { opacity: 1, transform: 'translateY(0)' } }
-          }
-        }
-      }
-    };
-  </script>
-  <!-- Minimal CSS: variables, keyframes, gradient text, avatar tones, safe-area -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --primary: #2563eb;
-      --primary-grad: linear-gradient(135deg, #2563eb, #7c3aed, #db2777);
-      --success: #10b981;
-      --warning: #f59e0b;
-      --danger: #ef4444;
-      --bg-main: #f8fafc;
-      --bg-surface: #ffffff;
-      --bg-hover: rgba(37, 99, 235, .06);
-      --text-1: #0f172a;
-      --text-2: #64748b;
-      --border: #e2e8f0;
-      --in-bubble: #f1f5f9;
-      --out-bubble: #2563eb;
+    /* minimal custom styles – everything else is Tailwind */
+    * { font-family: 'Inter', sans-serif; }
+    body { background: #f8fafc; }
+    [data-theme="dark"] body { background: #0f172a; }
+    .auth-card { backdrop-filter: blur(4px); }
+    .conv-item.active { background: linear-gradient(135deg, #2563eb, #7c3aed, #db2777); color: white; }
+    .conv-item.active .unread-badge { background: white; color: #1e293b; }
+    .bubble.in { background: #f1f5f9; }
+    [data-theme="dark"] .bubble.in { background: #1e293b; color: #e2e8f0; }
+    .bubble.out { background: #2563eb; color: white; }
+    [data-theme="dark"] .bubble.out { background: #3b82f6; }
+    .status-badge { width: 12px; height: 12px; border-radius: 999px; border: 2px solid white; position: absolute; bottom: 0; right: 0; }
+    .online { background: #10b981; }
+    .away { background: #f59e0b; }
+    .offline { background: #94a3b8; }
+    .scroll-bottom-btn { background: white; box-shadow: 0 8px 20px -6px rgba(0,0,0,0.15); }
+    [data-theme="dark"] .scroll-bottom-btn { background: #1e293b; color: white; }
+    .toast { background: linear-gradient(135deg, #2563eb, #7c3aed); }
+    /* responsive sidebar overlay */
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-100%); transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1); }
+      .sidebar.active { transform: translateX(0); }
+      .overlay { backdrop-filter: blur(3px); }
     }
-
-    [data-theme="dark"] {
-      --primary: #3b82f6;
-      --primary-grad: linear-gradient(135deg, #3b82f6, #8b5cf6, #ec4899);
-      --bg-main: #0f172a;
-      --bg-surface: #1e293b;
-      --bg-hover: rgba(59, 130, 246, .14);
-      --text-1: #f1f5f9;
-      --text-2: #94a3b8;
-      --border: #334155;
-      --in-bubble: #1e293b;
-      --out-bubble: #3b82f6;
-    }
-
-    html,
-    body {
-      height: 100%;
-    }
-
-    body {
-      font-family: 'Inter', sans-serif;
-      background: var(--bg-main);
-      color: var(--text-1);
-      transition: background .3s, color .3s;
-      overflow: hidden;
-    }
-
-    /* gradient text helper */
-    .grad-text {
-      background: var(--primary-grad);
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .grad-bg {
-      background: var(--primary-grad);
-    }
-
-    /* safe area */
-    .safe-b {
-      padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
-    }
-
-    /* per-user avatar tones */
-    .avatar-tone-0 {
-      background: linear-gradient(135deg, #2563eb, #7c3aed);
-    }
-
-    .avatar-tone-1 {
-      background: linear-gradient(135deg, #10b981, #06b6d4);
-    }
-
-    .avatar-tone-2 {
-      background: linear-gradient(135deg, #f59e0b, #ef4444);
-    }
-
-    .avatar-tone-3 {
-      background: linear-gradient(135deg, #db2777, #8b5cf6);
-    }
-
-    .avatar-tone-4 {
-      background: linear-gradient(135deg, #0891b2, #2563eb);
-    }
-
-    .avatar-tone-5 {
-      background: linear-gradient(135deg, #84cc16, #10b981);
-    }
-
-    .avatar-tone-6 {
-      background: linear-gradient(135deg, #f97316, #db2777);
-    }
-
-    .avatar-tone-7 {
-      background: linear-gradient(135deg, #6366f1, #0ea5e9);
-    }
-
-    /* typing dots */
-    @keyframes blink {
-
-      0%,
-      60%,
-      100% {
-        opacity: .3;
-        transform: translateY(0)
-      }
-
-      30% {
-        opacity: 1;
-        transform: translateY(-3px)
-      }
-    }
-
-    .typing-dot {
-      animation: blink 1.2s infinite;
-    }
-
-    .typing-dot:nth-child(2) {
-      animation-delay: .2s;
-    }
-
-    .typing-dot:nth-child(3) {
-      animation-delay: .4s;
-    }
+    /* password toggle eye button */
+    .password-toggle { cursor: pointer; transition: 0.2s; }
+    .password-toggle:hover { opacity: 0.7; }
+    /* scrollable */
+    .msg-panel::-webkit-scrollbar { width: 4px; }
+    .msg-panel::-webkit-scrollbar-track { background: transparent; }
+    .msg-panel::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 20px; }
   </style>
 </head>
+<body data-theme="light">
 
-<body class="bg-[var(--bg-main)] text-[var(--text-1)]">
-  <!-- ═══════════════ AUTH ═══════════════ -->
-  <div id="authContainer"
-    class="fixed inset-0 z-[2000] flex items-center justify-center p-4
-     bg-[radial-gradient(1200px_600px_at_10%_0%,rgba(37,99,235,.15),transparent_60%),radial-gradient(900px_500px_at_100%_100%,rgba(219,39,119,.12),transparent_60%),var(--bg-main)]">
-    <div class="w-full max-w-md bg-[var(--bg-surface)] rounded-3xl p-8 md:p-11 shadow-2xl animate-rise">
+  <!-- ===== AUTH CONTAINER ===== -->
+  <div class="fixed inset-0 z-[2000] flex items-center justify-center bg-[#f8fafc] dark:bg-[#0f172a] transition-colors" id="authContainer">
+    <div class="w-full max-w-md mx-4 bg-white dark:bg-[#1e293b] rounded-[40px] p-8 md:p-10 shadow-2xl auth-card border border-slate-200 dark:border-slate-700">
       <div class="text-center mb-8">
-        <div
-          class="w-20 h-20 mx-auto mb-4 rounded-3xl flex items-center justify-center text-white avatar-tone-0 shadow-lg">
-          <i class="fa-regular fa-comment text-2xl"></i>
+        <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-blue-600 to-pink-600 flex items-center justify-center mx-auto mb-4 shadow-lg">
+          <i class="fa-regular fa-comment text-3xl text-white"></i>
         </div>
-        <h2 class="text-3xl font-extrabold grad-text">WaveChat</h2>
-        <p class="mt-2 text-[var(--text-2)]">Connect with friends around the world</p>
+        <h2 class="text-3xl font-extrabold bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">WaveChat</h2>
+        <p class="text-slate-500 dark:text-slate-400 mt-1 text-sm">Connect with friends</p>
       </div>
+
       <!-- Tabs -->
-      <div class="flex gap-2 mb-6 bg-[var(--bg-main)] p-1 rounded-2xl">
-        <div class="auth-tab flex-1 text-center font-semibold py-3 rounded-xl cursor-pointer transition"
-          data-tab="login">Login</div>
-        <div class="auth-tab flex-1 text-center font-semibold py-3 rounded-xl cursor-pointer transition"
-          data-tab="register">Register</div>
-        <div class="auth-tab flex-1 text-center font-semibold py-3 rounded-xl cursor-pointer transition" data-tab="otp">
-          OTP</div>
+      <div class="flex gap-2 bg-slate-100 dark:bg-slate-800 p-1 rounded-2xl mb-6">
+        <div class="flex-1 text-center font-semibold py-2 rounded-xl bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow-sm auth-tab active" data-tab="login">Login</div>
+        <div class="flex-1 text-center font-semibold py-2 rounded-xl text-slate-600 dark:text-slate-300 auth-tab" data-tab="register">Register</div>
       </div>
-      <!-- LOGIN -->
-      <div id="loginForm" class="space-y-3">
-        <div>
-          <input type="email" id="loginEmail" value="demo@wavechat.com" placeholder="Email address"
-            class="auth-input w-full px-4 py-3.5 rounded-xl border-2 border-[var(--border)] bg-[var(--bg-main)] text-[var(--text-1)] outline-none focus:border-[var(--primary)] focus:ring-4 focus:ring-blue-500/10 transition" />
-          <p id="loginEmailErr" class="text-xs text-red-500 mt-1 hidden">Enter a valid email</p>
+
+      <!-- Login Form -->
+      <div id="loginForm">
+        <div class="mb-3">
+          <input type="email" class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white outline-none focus:border-blue-500 transition" placeholder="Email address" id="loginEmail" value="demo@wavechat.com">
         </div>
-        <input type="password" id="loginPassword" value="demo123" placeholder="Password"
-          class="auth-input w-full px-4 py-3.5 rounded-xl border-2 border-[var(--border)] bg-[var(--bg-main)] text-[var(--text-1)] outline-none focus:border-[var(--primary)] focus:ring-4 focus:ring-blue-500/10 transition" />
-        <button id="doLogin"
-          class="w-full py-3 rounded-xl text-white font-bold text-lg grad-bg shadow-lg hover:opacity-95 transition">Sign
-          In</button>
-        <div class="flex justify-between items-center text-sm pt-1">
-          <button id="forgotPwdBtn" class="text-[var(--primary)] font-semibold hover:underline"><i
-              class="fas fa-key mr-1"></i> Forgot password?</button>
+        <div class="mb-4 relative">
+          <input type="password" class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white outline-none focus:border-blue-500 transition pr-12" placeholder="Password" id="loginPassword" value="demo123">
+          <span class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 password-toggle" id="loginPassToggle">
+            <i class="fas fa-eye"></i>
+          </span>
         </div>
-        <p class="text-center text-sm text-[var(--text-2)]"><i class="fas fa-info-circle"></i> Demo: any email/password
-        </p>
+        <button id="doLogin" class="w-full py-3 rounded-2xl bg-gradient-to-r from-blue-600 to-pink-600 text-white font-bold text-lg shadow-lg shadow-blue-500/30 hover:scale-[1.02] transition">Sign In</button>
+        <p class="text-center mt-4 text-xs text-slate-400"><i class="fas fa-info-circle"></i> Demo: any email/password</p>
       </div>
-      <!-- REGISTER -->
-      <div id="registerForm" class="space-y-3 hidden">
-        <input type="text" id="registerName" value="Demo User" placeholder="Full name"
-          class="w-full px-4 py-3.5 rounded-xl border-2 border-[var(--border)] bg-[var(--bg-main)] text-[var(--text-1)] outline-none focus:border-[var(--primary)] focus:ring-4 focus:ring-blue-500/10 transition" />
-        <div>
-          <input type="email" id="registerEmail" value="demo@wavechat.com" placeholder="Email address"
-            class="w-full px-4 py-3.5 rounded-xl border-2 border-[var(--border)] bg-[var(--bg-main)] text-[var(--text-1)] outline-none focus:border-[var(--primary)] focus:ring-4 focus:ring-blue-500/10 transition" />
-          <p id="registerEmailErr" class="text-xs text-red-500 mt-1 hidden">Enter a valid email</p>
+
+      <!-- Register Form -->
+      <div id="registerForm" class="hidden">
+        <div class="mb-3">
+          <input type="text" class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white outline-none focus:border-blue-500 transition" placeholder="Full name" id="registerName" value="Demo User">
         </div>
-        <input type="password" id="registerPassword" value="demo123" placeholder="Password"
-          class="w-full px-4 py-3.5 rounded-xl border-2 border-[var(--border)] bg-[var(--bg-main)] text-[var(--text-1)] outline-none focus:border-[var(--primary)] focus:ring-4 focus:ring-blue-500/10 transition" />
-        <button id="doRegister"
-          class="w-full py-3 rounded-xl text-white font-bold text-lg grad-bg shadow-lg hover:opacity-95 transition">Create
-          Account</button>
-      </div>
-      <!-- OTP -->
-      <div id="otpForm" class="space-y-3 hidden">
-        <p class="text-sm text-[var(--text-2)] text-center">We'll email you a 6-digit code.</p>
-        <input type="email" id="otpEmail" value="demo@wavechat.com" placeholder="Email address"
-          class="w-full px-4 py-3.5 rounded-xl border-2 border-[var(--border)] bg-[var(--bg-main)] text-[var(--text-1)] outline-none focus:border-[var(--primary)] focus:ring-4 focus:ring-blue-500/10 transition" />
-        <button id="sendOtpBtn"
-          class="w-full py-3 rounded-xl text-white font-bold grad-bg shadow-lg hover:opacity-95 transition"><i
-            class="fas fa-paper-plane mr-2"></i>Send Code</button>
-        <div id="otpVerifyBlock" class="hidden space-y-3 pt-2 border-t border-[var(--border)]">
-          <input type="text" id="otpInput" inputmode="numeric" maxlength="6" placeholder="• • • • • •"
-            class="w-full px-4 py-3.5 rounded-xl border-2 border-[var(--border)] bg-[var(--bg-main)] text-center tracking-[0.6em] text-xl font-bold outline-none focus:border-[var(--primary)]" />
-          <button id="verifyOtpBtn"
-            class="w-full py-3 rounded-xl text-white font-bold grad-bg shadow-lg hover:opacity-95 transition">Verify &
-            Sign In</button>
+        <div class="mb-3">
+          <input type="email" class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white outline-none focus:border-blue-500 transition" placeholder="Email address" id="registerEmail" value="demo@wavechat.com">
         </div>
+        <div class="mb-4 relative">
+          <input type="password" class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white outline-none focus:border-blue-500 transition pr-12" placeholder="Password" id="registerPassword" value="demo123">
+          <span class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 password-toggle" id="registerPassToggle">
+            <i class="fas fa-eye"></i>
+          </span>
+        </div>
+        <button id="doRegister" class="w-full py-3 rounded-2xl bg-gradient-to-r from-blue-600 to-pink-600 text-white font-bold text-lg shadow-lg shadow-blue-500/30 hover:scale-[1.02] transition">Create Account</button>
       </div>
     </div>
   </div>
-  <!-- ═══════════════ APP ═══════════════ -->
-  <div id="mainApp" class="hidden w-full h-[100dvh]">
-    <div class="flex h-full w-full max-w-[1600px] mx-auto relative">
+
+  <!-- ===== MAIN APP ===== -->
+  <div class="hidden h-screen w-full overflow-hidden" id="mainApp">
+    <div class="flex h-full max-w-[1600px] mx-auto bg-[#f8fafc] dark:bg-[#0f172a] relative">
+
       <!-- SIDEBAR -->
-      <aside id="sidebar"
-        class="w-[360px] min-w-[280px] h-full flex flex-col bg-[var(--bg-surface)] border-r border-[var(--border)] z-50 overflow-y-auto
-      max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:w-[85%] max-md:max-w-[340px] max-md:-translate-x-full max-md:rounded-r-3xl max-md:shadow-2xl max-md:z-[1000] transition-transform duration-300">
-        <div class="p-5 border-b border-[var(--border)]">
-          <div class="flex items-center justify-between mb-4">
+      <aside class="sidebar w-[300px] min-w-[260px] md:w-[340px] bg-white dark:bg-[#1e293b] border-r border-slate-200 dark:border-slate-700 flex flex-col h-full z-50 shadow-md" id="sidebar">
+        <div class="p-5 border-b border-slate-200 dark:border-slate-700">
+          <div class="flex items-center justify-between">
             <div class="flex items-center gap-3">
-              <div
-                class="w-13 h-13 w-[52px] h-[52px] rounded-2xl flex items-center justify-center text-white avatar-tone-0 shadow-md">
-                <i class="fa-regular fa-comment"></i>
-              </div>
-              <h1 class="text-2xl font-extrabold grad-text">WaveChat</h1>
+              <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-pink-600 flex items-center justify-center text-white"><i class="fa-regular fa-comment"></i></div>
+              <h1 class="text-2xl font-extrabold bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">WaveChat</h1>
             </div>
             <div class="flex gap-1">
-              <button id="themeToggle" aria-label="Toggle theme"
-                class="w-10 h-10 rounded-full flex items-center justify-center text-[var(--text-2)] hover:bg-[var(--bg-hover)] hover:text-[var(--primary)] transition"><i
-                  class="fas fa-sun"></i></button>
-              <button id="logoutBtn" aria-label="Logout"
-                class="w-10 h-10 rounded-full flex items-center justify-center text-[var(--text-2)] hover:bg-[var(--bg-hover)] hover:text-[var(--primary)] transition"><i
-                  class="fas fa-sign-out-alt"></i></button>
+              <button class="w-9 h-9 rounded-full hover:bg-slate-100 dark:hover:bg-slate-700 transition flex items-center justify-center text-slate-600 dark:text-slate-300" id="themeToggle"><i class="fas fa-sun"></i></button>
+              <button class="w-9 h-9 rounded-full hover:bg-slate-100 dark:hover:bg-slate-700 transition flex items-center justify-center text-slate-600 dark:text-slate-300" id="logoutBtn"><i class="fas fa-sign-out-alt"></i></button>
             </div>
           </div>
-          <div class="relative">
-            <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-2)]"></i>
-            <input id="searchInput" type="text" placeholder="Search conversations..."
-              class="w-full pl-12 pr-4 py-3 rounded-2xl outline-none border-[1.5px] border-[var(--border)] bg-[var(--bg-main)] text-[var(--text-1)] focus:border-[var(--primary)] transition" />
+          <div class="relative mt-4">
+            <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+            <input type="text" placeholder="Search conversations..." id="searchInput" class="w-full pl-11 pr-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white outline-none focus:ring-2 focus:ring-blue-500/20">
           </div>
         </div>
-        <div class="py-2 border-b border-[var(--border)]">
-          <div class="flex justify-between px-4 mb-2">
-            <span class="font-bold text-xs uppercase tracking-wider text-[var(--text-2)]">Online</span>
-            <span id="onlineCount" class="text-sm font-bold text-[var(--primary)]">0</span>
+
+        <!-- Online strip -->
+        <div class="py-2 border-b border-slate-200 dark:border-slate-700 px-4">
+          <div class="flex justify-between items-center mb-2">
+            <span class="text-xs font-bold uppercase text-slate-400">Online</span>
+            <span class="text-sm font-bold text-blue-600 dark:text-blue-400" id="onlineCount">0</span>
           </div>
-          <div id="onlineUsers" class="flex gap-4 overflow-x-auto px-4 py-2.5"></div>
+          <div class="flex gap-4 overflow-x-auto pb-1 scrollbar-thin" id="onlineUsers"></div>
         </div>
-        <div id="conversationsList" class="flex-1 overflow-y-auto py-2"></div>
-        <div id="profileBtn"
-          class="border-t border-[var(--border)] p-4 flex items-center gap-3 cursor-pointer hover:bg-[var(--bg-hover)] transition">
+
+        <!-- Conversations -->
+        <div class="flex-1 overflow-y-auto py-3" id="conversationsList"></div>
+
+        <!-- Profile footer -->
+        <div class="border-t border-slate-200 dark:border-slate-700 p-4 flex items-center gap-3 hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer" id="profileBtn">
           <div class="relative">
-            <div id="currentUserAvatar"
-              class="w-11 h-11 rounded-xl flex items-center justify-center text-white avatar-tone-0"><i
-                class="fas fa-user"></i></div>
-            <span
-              class="absolute -bottom-px -right-px w-3 h-3 rounded-full bg-[var(--success)] border-2 border-[var(--bg-surface)]"></span>
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-pink-600 flex items-center justify-center text-white font-bold" id="currentUserAvatar"><i class="fas fa-user"></i></div>
+            <span class="status-badge online" id="currentUserStatus"></span>
           </div>
           <div class="flex-1 min-w-0">
-            <div id="currentUserDisplayName" class="font-bold truncate">Guest User</div>
-            <div id="currentUserEmail" class="text-xs truncate text-[var(--text-2)]">user@example.com</div>
+            <div class="font-bold truncate text-sm" id="currentUserDisplayName">Guest User</div>
+            <div class="text-xs text-slate-400 truncate" id="currentUserEmail">user@example.com</div>
           </div>
-          <i class="fas fa-chevron-right text-[var(--text-2)]"></i>
+          <i class="fas fa-chevron-right text-slate-400 text-xs"></i>
         </div>
       </aside>
-      <!-- overlay (mobile) -->
-      <div id="overlay"
-        class="hidden max-md:fixed max-md:inset-0 max-md:bg-black/55 max-md:backdrop-blur-sm max-md:z-[999]"></div>
-      <!-- CHAT -->
-      <main class="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
-        <!-- header -->
-        <div
-          class="px-4 md:px-5 py-3.5 border-b border-[var(--border)] bg-[var(--bg-surface)] flex items-center justify-between gap-3 sticky top-0 z-10">
+
+      <!-- Overlay (mobile) -->
+      <div class="overlay hidden fixed inset-0 bg-black/40 z-40" id="overlay"></div>
+
+      <!-- CHAT MAIN -->
+      <main class="flex-1 flex flex-col min-w-0 bg-[#f8fafc] dark:bg-[#0f172a] h-full overflow-hidden">
+
+        <!-- Chat header -->
+        <div class="flex items-center justify-between px-4 md:px-6 py-3 bg-white/80 dark:bg-[#1e293b]/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-700 sticky top-0 z-10">
           <div class="flex items-center gap-3 min-w-0">
-            <button id="menuToggle"
-              class="md:hidden w-10 h-10 rounded-full flex items-center justify-center text-[var(--text-2)] hover:bg-[var(--bg-hover)] transition"><i
-                class="fas fa-bars"></i></button>
+            <button class="md:hidden w-9 h-9 rounded-full hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300" id="menuToggle"><i class="fas fa-bars"></i></button>
             <div class="relative">
-              <div id="chatUserAvatar"
-                class="w-11 h-11 rounded-xl flex items-center justify-center text-white avatar-tone-0"><i
-                  class="fas fa-user-friends"></i></div>
-              <span id="chatUserStatus"
-                class="absolute -bottom-px -right-px w-3 h-3 rounded-full bg-[var(--success)] border-2 border-[var(--bg-surface)]"></span>
+              <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-pink-600 flex items-center justify-center text-white" id="chatUserAvatar"><i class="fas fa-user-friends"></i></div>
+              <span class="status-badge online" id="chatUserStatus"></span>
             </div>
             <div class="min-w-0">
-              <h2 id="chatUserName" class="font-bold text-base truncate">Select a chat</h2>
-              <p id="chatUserStatusText" class="text-xs truncate text-[var(--text-2)]">Click to start messaging</p>
+              <h2 class="font-bold text-lg truncate" id="chatUserName">Select a chat</h2>
+              <p class="text-xs text-slate-400 truncate" id="chatUserStatusText">Click to start messaging</p>
             </div>
           </div>
           <div class="flex gap-1">
-            <button id="audioCallBtn" disabled
-              class="w-10 h-10 rounded-full flex items-center justify-center text-[var(--text-2)] hover:bg-[var(--bg-hover)] hover:text-[var(--primary)] transition disabled:opacity-35 disabled:cursor-not-allowed"><i
-                class="fas fa-phone"></i></button>
-            <button id="videoCallBtn" disabled
-              class="w-10 h-10 rounded-full flex items-center justify-center text-[var(--text-2)] hover:bg-[var(--bg-hover)] hover:text-[var(--primary)] transition disabled:opacity-35 disabled:cursor-not-allowed"><i
-                class="fas fa-video"></i></button>
-            <button id="emailChatBtn" disabled title="Email this chat"
-              class="w-10 h-10 rounded-full flex items-center justify-center text-[var(--text-2)] hover:bg-[var(--bg-hover)] hover:text-[var(--primary)] transition disabled:opacity-35 disabled:cursor-not-allowed"><i
-                class="fas fa-envelope"></i></button>
+            <button class="w-9 h-9 rounded-full hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300" id="audioCallBtn"><i class="fas fa-phone"></i></button>
+            <button class="w-9 h-9 rounded-full hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300" id="videoCallBtn"><i class="fas fa-video"></i></button>
           </div>
         </div>
-        <!-- messages -->
-        <div id="messagesContainer"
-          class="flex-1 min-h-0 overflow-y-auto px-4 py-5 flex flex-col gap-[2px] scroll-smooth">
-          <div id="welcomeScreen" class="flex flex-col items-center justify-center h-full text-center px-6 gap-3">
-            <div class="w-24 h-24 rounded-3xl flex items-center justify-center text-white grad-bg shadow-2xl">
-              <i class="fas fa-comments text-4xl"></i>
+
+        <!-- Messages -->
+        <div class="flex-1 overflow-y-auto p-4 md:p-6 msg-panel relative" id="messagesContainer">
+          <div id="welcomeScreen" class="flex flex-col items-center justify-center h-full text-center px-4">
+            <div class="w-24 h-24 rounded-3xl bg-gradient-to-br from-blue-500 to-pink-500 flex items-center justify-center mb-5 shadow-xl">
+              <i class="fas fa-comments text-4xl text-white"></i>
             </div>
-            <h3 class="text-2xl font-extrabold grad-text">Welcome to WaveChat</h3>
-            <p class="text-[var(--text-2)] max-w-sm">Select a conversation from the sidebar to start messaging</p>
+            <h3 class="text-2xl font-extrabold bg-gradient-to-r from-blue-600 to-pink-600 bg-clip-text text-transparent">Welcome to WaveChat</h3>
+            <p class="text-slate-500 dark:text-slate-400 max-w-xs text-sm mt-1">Select a conversation to start messaging</p>
           </div>
-          <div id="chatMessages" class="hidden w-full"></div>
+          <div id="chatMessages" class="hidden w-full flex flex-col gap-2"></div>
+          <!-- scroll bottom button -->
+          <button class="scroll-bottom-btn hidden fixed bottom-24 right-6 md:right-8 w-11 h-11 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1e293b] shadow-lg flex items-center justify-center text-slate-700 dark:text-white z-20" id="scrollBottomBtn" type="button">
+            <i class="fas fa-arrow-down"></i>
+          </button>
         </div>
-        <button id="scrollBottomBtn" aria-label="Scroll to latest"
-          class="hidden absolute right-4 bottom-[88px] w-11 h-11 rounded-full bg-[var(--bg-surface)] border border-[var(--border)] text-[var(--text-1)] flex items-center justify-center shadow-lg hover:-translate-y-0.5 hover:text-[var(--primary)] transition">
-          <i class="fas fa-arrow-down"></i>
-        </button>
-        <!-- input -->
-        <div class="relative bg-[var(--bg-surface)] border-t border-[var(--border)] px-4 py-3 safe-b">
-          <div
-            class="flex items-center gap-2 bg-[var(--bg-main)] rounded-full pl-1.5 pr-1 py-1 border-[1.5px] border-[var(--border)] focus-within:border-[var(--primary)] focus-within:ring-4 focus-within:ring-blue-500/10 transition">
-            <button id="attachBtn" aria-label="Attach"
-              class="w-10 h-10 rounded-full flex items-center justify-center text-[var(--text-2)] hover:bg-[var(--bg-hover)] hover:text-[var(--primary)] transition"><i
-                class="fas fa-plus"></i></button>
-            <input id="messageInput" type="text" placeholder="Type a message..."
-              class="flex-1 bg-transparent border-0 py-2.5 px-1.5 text-[0.98rem] text-[var(--text-1)] outline-none" />
-            <button id="sendButton" aria-label="Send"
-              class="w-10 h-10 rounded-full flex items-center justify-center text-white grad-bg shadow-lg hover:scale-105 transition"><i
-                class="fas fa-paper-plane"></i></button>
+
+        <!-- Input area -->
+        <div class="bg-white dark:bg-[#1e293b] border-t border-slate-200 dark:border-slate-700 p-3 pb-4 relative">
+          <div class="flex items-center gap-2 bg-[#f1f5f9] dark:bg-[#0f172a] rounded-full px-2 pl-4 border border-slate-200 dark:border-slate-700 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/20 transition">
+            <button class="w-9 h-9 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-500" id="attachBtn"><i class="fas fa-plus"></i></button>
+            <input type="text" class="flex-1 bg-transparent py-3 outline-none text-slate-800 dark:text-white placeholder:text-slate-400" placeholder="Type a message..." id="messageInput">
+            <button class="w-10 h-10 rounded-full bg-gradient-to-r from-blue-600 to-pink-600 text-white shadow-lg shadow-blue-500/30 flex items-center justify-center hover:scale-[1.04] transition" id="sendButton"><i class="fas fa-paper-plane"></i></button>
           </div>
-          <div id="attachmentMenu"
-            class="hidden absolute bottom-[78px] left-4 bg-[var(--bg-surface)] rounded-2xl shadow-2xl p-2.5 flex gap-1 border border-[var(--border)] z-50 animate-rise">
-            <div
-              class="attach-item flex flex-col items-center gap-1 text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer hover:bg-[var(--bg-hover)] transition"
-              id="photoAttach">
-              <i class="fas fa-image text-2xl grad-text"></i><span>Photo</span>
-            </div>
-            <div
-              class="attach-item flex flex-col items-center gap-1 text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer hover:bg-[var(--bg-hover)] transition"
-              id="fileAttach">
-              <i class="fas fa-file text-2xl grad-text"></i><span>File</span>
-            </div>
-            <div
-              class="attach-item flex flex-col items-center gap-1 text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer hover:bg-[var(--bg-hover)] transition"
-              id="locationAttach">
-              <i class="fas fa-map-marker-alt text-2xl grad-text"></i><span>Location</span>
-            </div>
-            <div
-              class="attach-item flex flex-col items-center gap-1 text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer hover:bg-[var(--bg-hover)] transition"
-              id="emailAttach">
-              <i class="fas fa-envelope text-2xl grad-text"></i><span>Email</span>
-            </div>
+          <!-- attachment menu -->
+          <div id="attachmentMenu" class="hidden absolute bottom-16 left-4 bg-white dark:bg-[#1e293b] rounded-3xl shadow-xl border border-slate-200 dark:border-slate-700 p-3 flex gap-6 z-50">
+            <div class="flex flex-col items-center gap-1 cursor-pointer text-slate-600 dark:text-slate-300 hover:text-blue-600" id="photoAttach"><i class="fas fa-image text-2xl"></i><span class="text-xs font-medium">Photo</span></div>
+            <div class="flex flex-col items-center gap-1 cursor-pointer text-slate-600 dark:text-slate-300 hover:text-blue-600" id="fileAttach"><i class="fas fa-file text-2xl"></i><span class="text-xs font-medium">File</span></div>
+            <div class="flex flex-col items-center gap-1 cursor-pointer text-slate-600 dark:text-slate-300 hover:text-blue-600" id="locationAttach"><i class="fas fa-map-marker-alt text-2xl"></i><span class="text-xs font-medium">Location</span></div>
           </div>
         </div>
       </main>
     </div>
   </div>
-  <!-- ═══════════════ CALL MODALS ═══════════════ -->
-  <div id="incomingCallModal"
-    class="hidden fixed inset-0 z-[2000] items-center justify-center p-4 bg-black/85 backdrop-blur-md">
-    <div class="w-full max-w-md bg-[var(--bg-surface)] rounded-3xl overflow-hidden">
-      <div class="p-8 text-center">
-        <div id="incomingCallAvatar"
-          class="w-20 h-20 mx-auto mb-4 rounded-3xl flex items-center justify-center text-white text-2xl avatar-tone-0">
-          <i class="fas fa-user"></i>
-        </div>
-        <h3 id="incomingCallName" class="text-2xl font-bold mb-2">John Doe</h3>
-        <p id="incomingCallType" class="mb-6 text-[var(--text-2)]">Incoming video call...</p>
-        <div class="flex gap-4 justify-center">
-          <button id="acceptCallBtn"
-            class="w-14 h-14 rounded-full bg-[var(--success)] text-white text-xl hover:scale-105 transition"><i
-              class="fas fa-phone"></i></button>
-          <button id="declineCallBtn"
-            class="w-14 h-14 rounded-full bg-[var(--danger)] text-white text-xl hover:scale-105 transition"><i
-              class="fas fa-phone-slash"></i></button>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div id="callModal"
-    class="hidden fixed inset-0 z-[2000] items-center justify-center p-4 bg-black/85 backdrop-blur-md">
-    <div class="w-[95%] max-w-[1100px] bg-[var(--bg-surface)] rounded-3xl overflow-hidden">
-      <div class="flex justify-between items-center p-4 border-b border-[var(--border)]">
-        <div class="flex gap-3 items-center">
-          <div id="callUserAvatar"
-            class="w-11 h-11 rounded-xl flex items-center justify-center text-white avatar-tone-0"><i
-              class="fas fa-user"></i></div>
-          <div>
-            <h3 id="callUserName" class="font-bold">Calling...</h3>
-            <p id="callStatus" class="text-sm text-[var(--text-2)]">Connecting</p>
-          </div>
-        </div>
-        <button id="minimizeCallBtn"
-          class="w-10 h-10 rounded-full flex items-center justify-center text-[var(--text-2)] hover:bg-[var(--bg-hover)] transition"><i
-            class="fas fa-minus"></i></button>
-      </div>
-      <div class="flex flex-col md:flex-row gap-3.5 p-4 bg-[#0a0c15] min-h-[360px] relative">
-        <div class="flex-1 relative rounded-2xl overflow-hidden bg-[#111]">
-          <video id="remoteVideo" autoplay playsinline class="w-full h-full object-cover"></video>
-          <div
-            class="absolute bottom-2.5 left-2.5 bg-black/55 text-white px-2.5 py-1 rounded-full text-xs font-semibold">
-            Remote</div>
-        </div>
-        <div
-          class="flex-1 relative rounded-2xl overflow-hidden bg-[#111] max-md:absolute max-md:bottom-4 max-md:right-4 max-md:w-[130px] max-md:h-[170px]">
-          <video id="localVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
-          <div
-            class="absolute bottom-2.5 left-2.5 bg-black/55 text-white px-2.5 py-1 rounded-full text-xs font-semibold">
-            You</div>
-        </div>
-      </div>
-      <div class="flex flex-wrap justify-center items-center gap-3.5 p-4">
-        <button id="callMuteBtn"
-          class="w-14 h-14 rounded-full bg-[var(--bg-main)] text-[var(--text-1)] text-xl hover:scale-105 transition"><i
-            class="fas fa-microphone"></i></button>
-        <button id="callVideoBtn"
-          class="w-14 h-14 rounded-full bg-[var(--bg-main)] text-[var(--text-1)] text-xl hover:scale-105 transition"><i
-            class="fas fa-video"></i></button>
-        <button id="shareScreenBtn"
-          class="w-14 h-14 rounded-full bg-[var(--bg-main)] text-[var(--text-1)] text-xl hover:scale-105 transition"><i
-            class="fas fa-desktop"></i></button>
-        <button id="endCallBtn"
-          class="w-14 h-14 rounded-full bg-[var(--danger)] text-white text-xl hover:scale-105 transition"><i
-            class="fas fa-phone-slash"></i></button>
-        <div id="callTimer" class="text-base font-semibold bg-[var(--bg-main)] px-4 py-2 rounded-full">00:00</div>
-      </div>
-    </div>
-  </div>
-  <input type="file" id="photoInput" class="hidden" accept="image/*" />
-  <input type="file" id="fileInput" class="hidden" accept="*/*" />
-  <!-- ═══════════════ SCRIPT ═══════════════ -->
-  <script src="js/script.js"></script>
-</body>
 
+  <!-- Hidden file inputs -->
+  <input type="file" id="photoInput" class="hidden" accept="image/*">
+  <input type="file" id="fileInput" class="hidden" accept="*/*">
+
+  <!-- ===== JAVASCRIPT ===== -->
+  <script>
+    (function(){
+      'use strict';
+
+      // --- state ---
+      let currentUser = null;
+      let currentChatId = null;
+      let currentChatUser = null;
+      let localStream = null;
+      let callTimerInterval = null;
+      let callSeconds = 0;
+      let isCallMuted = false;
+      let isVideoEnabled = true;
+
+      // demo users
+      const demoUsers = [
+        { id: 'user1', name: 'John Doe', avatar: 'user-tie', status: 'online', lastSeen: 'now', email: 'john@example.com' },
+        { id: 'user2', name: 'Alice Smith', avatar: 'user-graduate', status: 'online', lastSeen: '2m', email: 'alice@example.com' },
+        { id: 'user3', name: 'Mike Johnson', avatar: 'user-ninja', status: 'away', lastSeen: '30m', email: 'mike@example.com' },
+        { id: 'user4', name: 'Sarah Brown', avatar: 'user-astronaut', status: 'offline', lastSeen: '2h', email: 'sarah@example.com' }
+      ];
+
+      // messages & conversations from localStorage
+      let messages = JSON.parse(localStorage.getItem('wavechat_messages'));
+      if (!messages) {
+        messages = {
+          'conv_user1': [
+            { id: 1, text: 'Hey! How are you?', sender: 'user1', time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), type: 'text' },
+            { id: 2, text: 'Welcome to WaveChat! Start messaging now.', sender: 'user1', time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), type: 'text' }
+          ],
+          'conv_user2': [
+            { id: 1, text: 'Hi there! Ready to chat?', sender: 'user2', time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), type: 'text' }
+          ],
+          'conv_user3': [
+            { id: 1, text: 'Project files are ready for review', sender: 'user3', time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), type: 'text' }
+          ]
+        };
+        localStorage.setItem('wavechat_messages', JSON.stringify(messages));
+      }
+
+      let conversations = JSON.parse(localStorage.getItem('wavechat_conversations'));
+      if (!conversations) {
+        conversations = {};
+        demoUsers.forEach(u => {
+          conversations[`conv_${u.id}`] = {
+            userId: u.id,
+            lastMessage: u.id === 'user1' ? 'Hey! How are you?' : 'Hello! Ready to chat?',
+            lastMessageTime: new Date().toISOString(),
+            unreadCount: u.id === 'user1' ? 1 : 0
+          };
+        });
+        localStorage.setItem('wavechat_conversations', JSON.stringify(conversations));
+      }
+
+      // DOM refs
+      const $ = id => document.getElementById(id);
+      const authContainer = $('authContainer');
+      const mainApp = $('mainApp');
+      const sidebar = $('sidebar');
+      const overlay = $('overlay');
+      const themeToggle = $('themeToggle');
+      const logoutBtn = $('logoutBtn');
+      const onlineUsers = $('onlineUsers');
+      const conversationsList = $('conversationsList');
+      const welcomeScreen = $('welcomeScreen');
+      const chatMessages = $('chatMessages');
+      const messagesContainer = $('messagesContainer');
+      const scrollBottomBtn = $('scrollBottomBtn');
+      const currentUserDisplayName = $('currentUserDisplayName');
+      const currentUserEmail = $('currentUserEmail');
+      const chatUserName = $('chatUserName');
+      const chatUserAvatar = $('chatUserAvatar');
+      const chatUserStatus = $('chatUserStatus');
+      const chatUserStatusText = $('chatUserStatusText');
+      const messageInput = $('messageInput');
+      const sendButton = $('sendButton');
+      const attachBtn = $('attachBtn');
+      const audioCallBtn = $('audioCallBtn');
+      const videoCallBtn = $('videoCallBtn');
+      const attachmentMenu = $('attachmentMenu');
+      const searchInput = $('searchInput');
+      const onlineCount = $('onlineCount');
+      const menuToggle = $('menuToggle');
+      const profileBtn = $('profileBtn');
+      const photoInput = $('photoInput');
+      const fileInput = $('fileInput');
+
+      // --- helpers ---
+      function showToast(msg) {
+        const t = document.createElement('div');
+        t.className = 'toast fixed bottom-8 left-1/2 -translate-x-1/2 text-white px-6 py-3 rounded-full shadow-xl z-[3000] text-sm font-medium animate-[fadeSlide_0.25s]';
+        t.textContent = msg;
+        document.body.appendChild(t);
+        setTimeout(() => t.remove(), 2600);
+      }
+      window.showToast = showToast;
+
+      function scrollToBottom() {
+        setTimeout(() => { messagesContainer.scrollTop = messagesContainer.scrollHeight; }, 80);
+      }
+
+      function updateScrollBottomButton() {
+        if (!messagesContainer || !scrollBottomBtn) return;
+        const near = messagesContainer.scrollHeight - messagesContainer.scrollTop - messagesContainer.clientHeight <= 100;
+        scrollBottomBtn.classList.toggle('hidden', near);
+      }
+
+      function escapeHtml(s) { return String(s).replace(/[&<>]/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;' })[m] || m); }
+
+      // --- auth: toggle password visibility ---
+      function setupPasswordToggle(inputId, toggleId) {
+        const input = $(inputId);
+        const toggle = $(toggleId);
+        if (!input || !toggle) return;
+        toggle.addEventListener('click', function() {
+          const isPassword = input.type === 'password';
+          input.type = isPassword ? 'text' : 'password';
+          toggle.querySelector('i').className = isPassword ? 'fas fa-eye-slash' : 'fas fa-eye';
+        });
+      }
+      setupPasswordToggle('loginPassword', 'loginPassToggle');
+      setupPasswordToggle('registerPassword', 'registerPassToggle');
+
+      // --- auth login/register ---
+      function login() {
+        const email = $('loginEmail').value.trim();
+        const pass = $('loginPassword').value.trim();
+        if (!email || !pass) { showToast('Please enter email and password'); return; }
+        const name = email.split('@')[0] || 'User';
+        currentUser = { uid: 'currentUser', displayName: name, email };
+        localStorage.setItem('wavechat_current_user', JSON.stringify(currentUser));
+        localStorage.setItem('wavechat_logged_in', 'true');
+        enterApp();
+      }
+
+      function register() {
+        const name = $('registerName').value.trim();
+        const email = $('registerEmail').value.trim();
+        const pass = $('registerPassword').value.trim();
+        if (!name || !email || !pass) { showToast('Please fill all fields'); return; }
+        currentUser = { uid: 'currentUser', displayName: name, email };
+        localStorage.setItem('wavechat_current_user', JSON.stringify(currentUser));
+        localStorage.setItem('wavechat_logged_in', 'true');
+        enterApp();
+      }
+
+      function enterApp() {
+        updateUI();
+        loadConversations();
+        loadOnlineUsers();
+        authContainer.classList.add('hidden');
+        mainApp.classList.remove('hidden');
+        mainApp.classList.add('flex');
+        showToast(`Welcome ${currentUser.displayName}!`);
+        setTimeout(() => {
+          const first = document.querySelector('.conv-item');
+          if (first) first.click();
+        }, 300);
+      }
+
+      function logout() {
+        currentUser = null; currentChatId = null; currentChatUser = null;
+        localStorage.removeItem('wavechat_current_user');
+        localStorage.removeItem('wavechat_logged_in');
+        authContainer.classList.remove('hidden');
+        mainApp.classList.add('hidden');
+        mainApp.classList.remove('flex');
+        showToast('Logged out');
+      }
+
+      function updateUI() {
+        if (currentUser) {
+          currentUserDisplayName.textContent = currentUser.displayName;
+          currentUserEmail.textContent = currentUser.email;
+        }
+      }
+
+      // --- load conversations ---
+      function loadConversations() {
+        conversationsList.innerHTML = '';
+        Object.entries(conversations).forEach(([cid, data]) => {
+          const u = demoUsers.find(u => u.id === data.userId);
+          if (u) addConvItem(cid, u, data);
+        });
+      }
+
+      function addConvItem(cid, user, data) {
+        const div = document.createElement('div');
+        div.className = `conv-item flex items-center gap-3 px-4 py-3 mx-2 rounded-2xl cursor-pointer transition hover:bg-slate-100 dark:hover:bg-slate-800 ${currentChatId === cid ? 'active' : ''}`;
+        div.dataset.convid = cid;
+        div.onclick = () => selectChat(cid, user);
+        const unread = data.unreadCount || 0;
+        div.innerHTML = `
+          <div class="relative">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-pink-600 flex items-center justify-center text-white"><i class="fas fa-${user.avatar}"></i></div>
+            <span class="status-badge ${user.status}"></span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex justify-between items-center"><span class="font-bold truncate">${escapeHtml(user.name)}</span><span class="text-xs text-slate-400">${user.lastSeen}</span></div>
+            <p class="text-sm text-slate-500 dark:text-slate-400 truncate">${escapeHtml((data.lastMessage || 'Say hello!').substring(0, 40))}</p>
+          </div>
+          ${unread > 0 ? `<span class="unread-badge bg-gradient-to-r from-blue-600 to-pink-600 text-white text-[0.65rem] font-bold px-3 py-0.5 rounded-full">${unread}</span>` : ''}
+        `;
+        conversationsList.appendChild(div);
+      }
+
+      // --- select chat ---
+      function selectChat(cid, user) {
+        if (!user) return;
+        currentChatId = cid;
+        currentChatUser = user;
+        chatUserName.textContent = user.name;
+        chatUserAvatar.innerHTML = `<i class="fas fa-${user.avatar}"></i>`;
+        chatUserStatus.className = `status-badge ${user.status}`;
+        chatUserStatusText.textContent = user.status === 'online' ? 'Online' : user.status === 'away' ? 'Away' : 'Offline';
+        welcomeScreen.classList.add('hidden');
+        chatMessages.classList.remove('hidden');
+
+        if (conversations[cid]?.unreadCount) {
+          conversations[cid].unreadCount = 0;
+          localStorage.setItem('wavechat_conversations', JSON.stringify(conversations));
+          loadConversations();
+        }
+        loadMessages(cid);
+        document.querySelectorAll('.conv-item').forEach(el => el.classList.toggle('active', el.dataset.convid === cid));
+        if (window.innerWidth < 768) closeSidebar();
+      }
+
+      function loadMessages(cid) {
+        chatMessages.innerHTML = '';
+        const msgs = messages[cid] || [];
+        msgs.forEach(m => displayMsg(m));
+        scrollToBottom();
+        updateScrollBottomButton();
+      }
+
+      function displayMsg(msg) {
+        const isOut = msg.sender === 'current';
+        const row = document.createElement('div');
+        row.className = `flex items-start gap-2 ${isOut ? 'justify-end' : ''} animate-[fadeSlide_0.2s]`;
+        row.dataset.msgid = String(msg.id || '');
+        let content = escapeHtml(msg.text);
+        if (msg.type === 'image') content = `<img src="${msg.text}" class="max-w-[200px] rounded-xl max-h-48 cursor-pointer" onclick="window.open(this.src)">`;
+        else if (msg.type === 'location') content = `<i class="fas fa-map-marker-alt mr-1"></i><a href="${msg.text}" target="_blank" class="underline">My Location</a>`;
+        else if (msg.type === 'file') content = `<i class="fas fa-paperclip mr-1"></i>${escapeHtml(msg.text)}`;
+
+        if (!isOut && currentChatUser) {
+          row.innerHTML = `
+            <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-600 to-pink-600 flex items-center justify-center text-white text-xs flex-shrink-0"><i class="fas fa-${currentChatUser.avatar}"></i></div>
+            <div class="bubble in rounded-2xl px-4 py-2 max-w-[75%] shadow-sm">${content}<div class="text-[0.6rem] text-slate-400 mt-1 text-right">${msg.time}</div></div>
+          `;
+        } else {
+          const status = msg.status || 'sent';
+          const seen = status === 'seen';
+          row.innerHTML = `
+            <div class="bubble out rounded-2xl px-4 py-2 max-w-[75%] shadow-sm">${content}
+              <div class="flex items-center justify-end gap-2 mt-1 text-[0.6rem] text-white/80">
+                <span>${msg.time}</span>
+                <span class="message-status ${seen ? 'seen' : ''}" data-status="${status}"><i class="fas ${seen ? 'fa-check-double' : 'fa-check'}"></i></span>
+              </div>
+            </div>
+          `;
+        }
+        chatMessages.appendChild(row);
+        scrollToBottom();
+        updateScrollBottomButton();
+      }
+
+      function saveAndSend(text, type = 'text', rawUrl = null) {
+        if (!text.trim() || !currentChatId || !currentUser) return false;
+        const newMsg = {
+          id: Date.now(),
+          text: rawUrl || text,
+          sender: 'current',
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          type,
+          status: 'sent'
+        };
+        displayMsg(newMsg);
+        if (!messages[currentChatId]) messages[currentChatId] = [];
+        messages[currentChatId].push(newMsg);
+        localStorage.setItem('wavechat_messages', JSON.stringify(messages));
+        if (conversations[currentChatId]) {
+          conversations[currentChatId].lastMessage = text.substring(0, 40);
+          conversations[currentChatId].lastMessageTime = new Date().toISOString();
+          localStorage.setItem('wavechat_conversations', JSON.stringify(conversations));
+          loadConversations();
+        }
+        // auto reply
+        setTimeout(() => {
+          if (currentChatUser) {
+            const reply = {
+              id: Date.now() + 1,
+              text: 'Thanks for your message! 👍',
+              sender: currentChatUser.id,
+              time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+              type: 'text'
+            };
+            displayMsg(reply);
+            messages[currentChatId].push(reply);
+            localStorage.setItem('wavechat_messages', JSON.stringify(messages));
+            if (conversations[currentChatId]) {
+              conversations[currentChatId].unreadCount = (conversations[currentChatId].unreadCount || 0) + 1;
+              localStorage.setItem('wavechat_conversations', JSON.stringify(conversations));
+              loadConversations();
+            }
+          }
+        }, 1500);
+        return true;
+      }
+
+      function sendMessage() {
+        const txt = messageInput.value.trim();
+        if (txt && currentChatId && currentUser) {
+          saveAndSend(txt, 'text', txt);
+          messageInput.value = '';
+        }
+      }
+
+      // --- online users ---
+      function loadOnlineUsers() {
+        const online = demoUsers.filter(u => u.status === 'online');
+        onlineCount.textContent = online.length;
+        onlineUsers.innerHTML = '';
+        online.forEach(u => {
+          const div = document.createElement('div');
+          div.className = 'online-item flex flex-col items-center gap-1 cursor-pointer min-w-[60px] hover:scale-105 transition';
+          div.onclick = () => { const cid = `conv_${u.id}`; selectChat(cid, u); };
+          div.innerHTML = `
+            <div class="relative"><div class="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-600 to-pink-600 flex items-center justify-center text-white"><i class="fas fa-${u.avatar}"></i></div><span class="status-badge online"></span></div>
+            <span class="text-xs font-medium truncate max-w-[60px]">${u.name.split(' ')[0]}</span>
+          `;
+          onlineUsers.appendChild(div);
+        });
+      }
+
+      // --- call functions (stubs) ---
+      function startAudioCall() { if (!currentChatUser) return showToast('Select a chat first'); showToast('🔊 Audio call started (demo)'); }
+      function startVideoCall() { if (!currentChatUser) return showToast('Select a chat first'); showToast('📹 Video call started (demo)'); }
+
+      // --- theme ---
+      function toggleTheme() {
+        const dark = document.body.dataset.theme === 'dark';
+        document.body.dataset.theme = dark ? 'light' : 'dark';
+        localStorage.setItem('theme', dark ? 'light' : 'dark');
+        const icon = themeToggle.querySelector('i');
+        if (icon) icon.className = dark ? 'fas fa-sun' : 'fas fa-moon';
+      }
+
+      function initTheme() {
+        const saved = localStorage.getItem('theme');
+        if (saved === 'dark') {
+          document.body.dataset.theme = 'dark';
+          const icon = themeToggle.querySelector('i');
+          if (icon) icon.className = 'fas fa-moon';
+        }
+      }
+
+      // --- sidebar toggle ---
+      function toggleSidebar() { sidebar.classList.toggle('active'); overlay.classList.toggle('hidden'); }
+      function closeSidebar() { sidebar.classList.remove('active'); overlay.classList.add('hidden'); }
+
+      // --- check login ---
+      function checkLoginStatus() {
+        const loggedIn = localStorage.getItem('wavechat_logged_in') === 'true';
+        const saved = localStorage.getItem('wavechat_current_user');
+        if (loggedIn && saved) {
+          currentUser = JSON.parse(saved);
+          updateUI();
+          loadConversations();
+          loadOnlineUsers();
+          authContainer.classList.add('hidden');
+          mainApp.classList.remove('hidden');
+          mainApp.classList.add('flex');
+          setTimeout(() => { const first = document.querySelector('.conv-item'); if (first) first.click(); }, 300);
+        }
+      }
+
+      // --- event listeners ---
+      function init() {
+        initTheme();
+        checkLoginStatus();
+
+        $('doLogin')?.addEventListener('click', login);
+        $('doRegister')?.addEventListener('click', register);
+        document.querySelectorAll('.auth-tab').forEach(tab => {
+          tab.addEventListener('click', function() {
+            const type = this.dataset.tab;
+            $('loginForm').classList.toggle('hidden', type !== 'login');
+            $('registerForm').classList.toggle('hidden', type !== 'register');
+            document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('bg-white', 'dark:bg-slate-700', 'text-blue-600', 'dark:text-blue-400', 'shadow-sm'));
+            this.classList.add('bg-white', 'dark:bg-slate-700', 'text-blue-600', 'dark:text-blue-400', 'shadow-sm');
+          });
+        });
+
+        themeToggle?.addEventListener('click', toggleTheme);
+        logoutBtn?.addEventListener('click', logout);
+        sendButton?.addEventListener('click', sendMessage);
+        messageInput?.addEventListener('keypress', e => { if (e.key === 'Enter') sendMessage(); });
+        attachBtn?.addEventListener('click', () => attachmentMenu?.classList.toggle('hidden'));
+        audioCallBtn?.addEventListener('click', startAudioCall);
+        videoCallBtn?.addEventListener('click', startVideoCall);
+        menuToggle?.addEventListener('click', toggleSidebar);
+        overlay?.addEventListener('click', closeSidebar);
+        profileBtn?.addEventListener('click', () => showToast(`Profile: ${currentUser?.displayName || 'Guest'}`));
+        scrollBottomBtn?.addEventListener('click', scrollToBottom);
+        messagesContainer?.addEventListener('scroll', updateScrollBottomButton, { passive: true });
+
+        searchInput?.addEventListener('input', e => {
+          const term = e.target.value.toLowerCase();
+          document.querySelectorAll('.conv-item').forEach(i => {
+            const name = i.querySelector('.font-bold')?.textContent?.toLowerCase() || '';
+            i.style.display = name.includes(term) ? 'flex' : 'none';
+          });
+        });
+
+        window.addEventListener('resize', () => { if (window.innerWidth >= 768) closeSidebar(); });
+        window.addEventListener('resize', updateScrollBottomButton);
+
+        document.addEventListener('click', e => {
+          if (attachmentMenu && attachBtn && !attachmentMenu.contains(e.target) && !attachBtn.contains(e.target)) {
+            attachmentMenu.classList.add('hidden');
+          }
+        });
+
+        // attachments
+        $('photoAttach')?.addEventListener('click', () => { photoInput.click(); attachmentMenu.classList.add('hidden'); });
+        $('fileAttach')?.addEventListener('click', () => { fileInput.click(); attachmentMenu.classList.add('hidden'); });
+        $('locationAttach')?.addEventListener('click', () => {
+          attachmentMenu.classList.add('hidden');
+          if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(p => {
+              const url = `https://maps.google.com/?q=${p.coords.latitude},${p.coords.longitude}`;
+              saveAndSend(`📍 My location`, 'location', url);
+              showToast('Location shared');
+            }, () => showToast('Unable to get location'));
+          } else showToast('Geolocation not supported');
+        });
+
+        photoInput?.addEventListener('change', e => {
+          if (e.target.files?.[0]) {
+            const reader = new FileReader();
+            reader.onload = ev => saveAndSend('📷 Photo', 'image', ev.target.result);
+            reader.readAsDataURL(e.target.files[0]);
+          }
+        });
+        fileInput?.addEventListener('change', e => {
+          if (e.target.files?.[0]) {
+            const f = e.target.files[0];
+            saveAndSend(`📎 File: ${f.name} (${(f.size/1024).toFixed(1)} KB)`, 'file');
+          }
+        });
+      }
+
+      // inject fadeSlide keyframe
+      const styleSheet = document.createElement("style");
+      styleSheet.textContent = `@keyframes fadeSlide { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }`;
+      document.head.appendChild(styleSheet);
+
+      init();
+    })();
+  </script>
+</body>
 </html>
